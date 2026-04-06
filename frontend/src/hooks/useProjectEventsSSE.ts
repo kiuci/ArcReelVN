@@ -216,7 +216,7 @@ export function useProjectEventsSSE(projectName?: string | null): void {
           lastFingerprintRef.current = payload.fingerprint;
           setAssistantToolActivitySuppressed(true);
 
-          // 提取并更新 asset fingerprints（零延迟，立即写入 store）
+          // Cập nhật asset fingerprints (không delay, ghi ngay vào store)
           const mergedFingerprints: Record<string, number> = {};
           for (const change of payload.changes) {
             if (change.asset_fingerprints) {
@@ -246,7 +246,7 @@ export function useProjectEventsSSE(projectName?: string | null): void {
           }
 
           if (payload.source !== "webui") {
-            // Draft 事件 — 自动导航到剧集预处理 Tab
+            // Draft event — tự chuyển sang tab tiền xử lý
             let draftHandled = false;
             for (const change of payload.changes) {
               if (

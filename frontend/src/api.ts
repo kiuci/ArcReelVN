@@ -1,5 +1,5 @@
 /**
- * API 调用封装 (TypeScript)
+ * API wrapper (TypeScript)
  *
  * Typed API layer for all backend endpoints.
  * Import: import { API } from '@/api';
@@ -163,8 +163,8 @@ function normalizeExportDiagnostics(value: unknown): ExportDiagnostics {
 const API_BASE = "/api/v1";
 
 /**
- * 检查 fetch 响应状态，抛出包含后端错误信息的 Error。
- * 用于不经过 API.request() 的自定义 fetch 调用。
+ * Kiểm tra phản hồi fetch, ném Error chứa lỗi backend.
+ * Dùng cho fetch custom không qua API.request().
  */
 async function throwIfNotOk(response: Response, fallbackMsg: string): Promise<void> {
   if (!response.ok) {
@@ -184,7 +184,7 @@ function handleUnauthorized(response: Response): void {
   throw new Error("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
 }
 
-/** 为 fetch options 注入 Authorization header */
+/** Inject Authorization header vào fetch options */
 function withAuth(options: RequestInit = {}): RequestInit {
   const token = getToken();
   if (!token) return options;
@@ -193,7 +193,7 @@ function withAuth(options: RequestInit = {}): RequestInit {
   return { ...options, headers };
 }
 
-/** 为 URL 追加 token query param（用于 EventSource） */
+/** Thêm token query param vào URL (EventSource) */
 function withAuthQuery(url: string): string {
   const token = getToken();
   if (!token) return url;
@@ -203,7 +203,7 @@ function withAuthQuery(url: string): string {
 
 class API {
   /**
-   * 通用请求方法
+   * Request chung
    */
   static async request<T = unknown>(
     endpoint: string,
@@ -238,7 +238,7 @@ class API {
     return response.json();
   }
 
-  // ==================== 系统配置 ====================
+  // ==================== System config ====================
 
   static async getSystemConfig(): Promise<GetSystemConfigResponse> {
     return this.request("/system/config");
@@ -254,7 +254,7 @@ class API {
   }
 
 
-  // ==================== 项目管理 ====================
+  // ==================== Project management ====================
 
   static async listProjects(): Promise<{ projects: ProjectSummary[] }> {
     return this.request("/projects");
@@ -333,7 +333,7 @@ class API {
     return `${API_BASE}/projects/${encodeURIComponent(projectName)}/export?download_token=${encodeURIComponent(downloadToken)}&scope=${encodeURIComponent(scope)}`;
   }
 
-  /** 构造剪映草稿下载 URL */
+  /** Build URL tải bản nháp Jianying */
   static getJianyingDraftDownloadUrl(
     projectName: string,
     episode: number,
@@ -397,7 +397,7 @@ class API {
     };
   }
 
-  // ==================== 角色管理 ====================
+  // ==================== Character management ====================
 
   static async addCharacter(
     projectName: string,
@@ -444,7 +444,7 @@ class API {
     );
   }
 
-  // ==================== 线索管理 ====================
+  // ==================== Clue management ====================
 
   static async addClue(
     projectName: string,
@@ -493,7 +493,7 @@ class API {
     );
   }
 
-  // ==================== 场景管理 ====================
+  // ==================== Scene management ====================
 
   static async getScript(
     projectName: string,
@@ -519,7 +519,7 @@ class API {
     );
   }
 
-  // ==================== 片段管理（说书模式） ====================
+  // ==================== Segment management (narration mode) ====================
 
   static async updateSegment(
     projectName: string,
@@ -535,7 +535,7 @@ class API {
     );
   }
 
-  // ==================== 文件管理 ====================
+  // ==================== File management ====================
 
   static async uploadFile(
     projectName: string,
@@ -582,10 +582,10 @@ class API {
     return `${base}?v=${encodeURIComponent(String(cacheBust))}`;
   }
 
-  // ==================== Source 文件管理 ====================
+  // ==================== Source file management ====================
 
   /**
-   * 获取 source 文件内容
+   * Lấy nội dung source file
    */
   static async getSourceContent(
     projectName: string,
@@ -600,7 +600,7 @@ class API {
   }
 
   /**
-   * 保存 source 文件（新建或更新）
+   * Lưu source file (tạo mới/cập nhật)
    */
   static async saveSourceFile(
     projectName: string,
@@ -620,7 +620,7 @@ class API {
   }
 
   /**
-   * 删除 source 文件
+   * Xoá source file
    */
   static async deleteSourceFile(
     projectName: string,
@@ -636,10 +636,10 @@ class API {
     return response.json();
   }
 
-  // ==================== 草稿文件管理 ====================
+  // ==================== Draft file management ====================
 
   /**
-   * 获取项目的所有草稿
+   * Lấy tất cả bản nháp của dự án
    */
   static async listDrafts(
     projectName: string
@@ -650,7 +650,7 @@ class API {
   }
 
   /**
-   * 获取草稿内容
+   * Lấy nội dung bản nháp
    */
   static async getDraftContent(
     projectName: string,
@@ -666,7 +666,7 @@ class API {
   }
 
   /**
-   * 保存草稿内容
+   * Lưu nội dung bản nháp
    */
   static async saveDraft(
     projectName: string,
@@ -687,7 +687,7 @@ class API {
   }
 
   /**
-   * 删除草稿
+   * Xoá bản nháp
    */
   static async deleteDraft(
     projectName: string,
@@ -700,10 +700,10 @@ class API {
     );
   }
 
-  // ==================== 项目概述管理 ====================
+  // ==================== Project overview management ====================
 
   /**
-   * 使用 AI 生成项目概述
+   * Dùng AI tạo tổng quan dự án
    */
   static async generateOverview(
     projectName: string
@@ -717,7 +717,7 @@ class API {
   }
 
   /**
-   * 更新项目概述（手动编辑）
+   * Cập nhật tổng quan (chỉnh tay)
    */
   static async updateOverview(
     projectName: string,
@@ -732,14 +732,14 @@ class API {
     );
   }
 
-  // ==================== 生成 API ====================
+  // ==================== Generation API ====================
 
   /**
-   * 生成分镜图
-   * @param projectName - 项目名称
-   * @param segmentId - 片段/场景 ID
-   * @param prompt - 图片生成 prompt（支持字符串或结构化对象）
-   * @param scriptFile - 剧本文件名
+   * Tạo storyboard
+   * @param projectName - tên dự án
+   * @param segmentId - ID phân đoạn/cảnh
+   * @param prompt - prompt tạo ảnh (chuỗi hoặc object)
+   * @param scriptFile - tên file kịch bản
    */
   static async generateStoryboard(
     projectName: string,
@@ -757,12 +757,12 @@ class API {
   }
 
   /**
-   * 生成视频
-   * @param projectName - 项目名称
-   * @param segmentId - 片段/场景 ID
-   * @param prompt - 视频生成 prompt（支持字符串或结构化对象）
-   * @param scriptFile - 剧本文件名
-   * @param durationSeconds - 时长（秒）
+   * Tạo video
+   * @param projectName - tên dự án
+   * @param segmentId - ID phân đoạn/cảnh
+   * @param prompt - prompt tạo video (chuỗi hoặc object)
+   * @param scriptFile - tên file kịch bản
+   * @param durationSeconds - thời lượng (giây)
    */
   static async generateVideo(
     projectName: string,
@@ -785,10 +785,10 @@ class API {
   }
 
   /**
-   * 生成角色设计图
-   * @param projectName - 项目名称
-   * @param charName - 角色名称
-   * @param prompt - 角色描述 prompt
+   * Tạo thiết kế nhân vật
+   * @param projectName - tên dự án
+   * @param charName - tên nhân vật
+   * @param prompt - prompt mô tả nhân vật
    */
   static async generateCharacter(
     projectName: string,
@@ -809,10 +809,10 @@ class API {
   }
 
   /**
-   * 生成线索设计图
-   * @param projectName - 项目名称
-   * @param clueName - 线索名称
-   * @param prompt - 线索描述 prompt
+   * Tạo thiết kế manh mối
+   * @param projectName - tên dự án
+   * @param clueName - tên manh mối
+   * @param prompt - prompt mô tả manh mối
    */
   static async generateClue(
     projectName: string,
@@ -832,7 +832,7 @@ class API {
     );
   }
 
-  // ==================== 任务队列 API ====================
+  // ==================== Task queue API ====================
 
   static async getTask(taskId: string): Promise<TaskItem> {
     return this.request(`/tasks/${encodeURIComponent(taskId)}`);
@@ -967,13 +967,13 @@ class API {
     return source;
   }
 
-  // ==================== 版本管理 API ====================
+  // ==================== Version management API ====================
 
   /**
-   * 获取资源版本列表
-   * @param projectName - 项目名称
-   * @param resourceType - 资源类型 (storyboards, videos, characters, clues)
-   * @param resourceId - 资源 ID
+   * Lấy danh sách phiên bản tài nguyên
+   * @param projectName - tên dự án
+   * @param resourceType - loại tài nguyên (storyboards, videos, characters, clues)
+   * @param resourceId - ID tài nguyên
    */
   static async getVersions(
     projectName: string,
@@ -991,11 +991,11 @@ class API {
   }
 
   /**
-   * 还原到指定版本
-   * @param projectName - 项目名称
-   * @param resourceType - 资源类型
-   * @param resourceId - 资源 ID
-   * @param version - 要还原的版本号
+   * Khôi phục về phiên bản chỉ định
+   * @param projectName - tên dự án
+   * @param resourceType - loại tài nguyên
+   * @param resourceId - ID tài nguyên
+   * @param version - số phiên bản cần khôi phục
    */
   static async restoreVersion(
     projectName: string,
@@ -1011,13 +1011,13 @@ class API {
     );
   }
 
-  // ==================== 风格参考图 API ====================
+  // ==================== Style reference image API ====================
 
   /**
-   * 上传风格参考图
-   * @param projectName - 项目名称
-   * @param file - 图片文件
-   * @returns 包含 style_image, style_description, url 的结果
+   * Tải ảnh tham chiếu phong cách
+   * @param projectName - tên dự án
+   * @param file - file ảnh
+   * @returns gồm style_image, style_description, url
    */
   static async uploadStyleImage(
     projectName: string,
@@ -1045,8 +1045,8 @@ class API {
   }
 
   /**
-   * 删除风格参考图
-   * @param projectName - 项目名称
+   * Xoá ảnh tham chiếu phong cách
+   * @param projectName - tên dự án
    */
   static async deleteStyleImage(
     projectName: string
@@ -1060,9 +1060,9 @@ class API {
   }
 
   /**
-   * 更新风格描述
-   * @param projectName - 项目名称
-   * @param styleDescription - 风格描述
+   * Cập nhật mô tả phong cách
+   * @param projectName - tên dự án
+   * @param styleDescription - mô tả phong cách
    */
   static async updateStyleDescription(
     projectName: string,
@@ -1077,7 +1077,7 @@ class API {
     );
   }
 
-  // ==================== 助手会话 API ====================
+  // ==================== Assistant session API ====================
 
   /** Build the project-scoped assistant base path. */
   private static assistantBase(projectName: string): string {
@@ -1181,11 +1181,11 @@ class API {
     );
   }
 
-  // ==================== 费用统计 API ====================
+  // ==================== Usage stats API ====================
 
   /**
-   * 获取统计摘要
-   * @param filters - 筛选条件
+   * Lấy tổng quan thống kê
+   * @param filters - bộ lọc
    */
   static async getUsageStats(
     filters: UsageStatsFilters = {}
@@ -1200,8 +1200,8 @@ class API {
   }
 
   /**
-   * 获取调用记录列表
-   * @param filters - 筛选条件
+   * Lấy danh sách lịch sử gọi
+   * @param filters - bộ lọc
    */
   static async getUsageCalls(
     filters: UsageCallsFilters = {}
@@ -1220,20 +1220,20 @@ class API {
   }
 
   /**
-   * 获取有调用记录的项目列表
+   * Lấy danh sách dự án có lịch sử gọi
    */
   static async getUsageProjects(): Promise<{ projects: string[] }> {
     return this.request("/usage/projects");
   }
 
-  // ==================== API Key 管理 API ====================
+  // ==================== API Key management API ====================
 
-  /** 列出所有 API Key（不含完整 key）。 */
+  /** Liệt kê API Key (không gồm key đầy đủ). */
   static async listApiKeys(): Promise<ApiKeyInfo[]> {
     return this.request("/api-keys");
   }
 
-  /** 创建新 API Key，返回含完整 key 的响应（仅此一次）。 */
+  /** Tạo API Key mới, trả về key đầy đủ (chỉ một lần). */
   static async createApiKey(name: string, expiresDays?: number): Promise<CreateApiKeyResponse> {
     return this.request("/api-keys", {
       method: "POST",
@@ -1241,24 +1241,24 @@ class API {
     });
   }
 
-  /** 删除（吊销）指定 API Key。 */
+  /** Xoá (thu hồi) API Key. */
   static async deleteApiKey(keyId: number): Promise<void> {
     return this.request(`/api-keys/${keyId}`, { method: "DELETE" });
   }
 
-  // ==================== Provider 管理 API ====================
+  // ==================== Provider management API ====================
 
-  /** 获取所有 provider 列表及状态。 */
+  /** Lấy danh sách provider và trạng thái. */
   static async getProviders(): Promise<{ providers: ProviderInfo[] }> {
     return this.request("/providers");
   }
 
-  /** 获取指定 provider 的配置详情（含字段列表）。 */
+  /** Lấy cấu hình provider (kèm danh sách field). */
   static async getProviderConfig(id: string): Promise<ProviderConfigDetail> {
     return this.request(`/providers/${encodeURIComponent(id)}/config`);
   }
 
-  /** 更新指定 provider 的配置字段。 */
+  /** Cập nhật field cấu hình provider. */
   static async patchProviderConfig(
     id: string,
     patch: Record<string, string | null>
@@ -1269,7 +1269,7 @@ class API {
     });
   }
 
-  /** 测试指定 provider 的连接。 */
+  /** Test kết nối provider. */
   static async testProviderConnection(id: string, credentialId?: number): Promise<ProviderTestResult> {
     const params = credentialId != null ? `?credential_id=${credentialId}` : "";
     return this.request(`/providers/${encodeURIComponent(id)}/test${params}`, {
@@ -1277,7 +1277,7 @@ class API {
     });
   }
 
-  // ==================== Provider 凭证管理 API ====================
+  // ==================== Provider credential API ====================
 
   static async listCredentials(providerId: string): Promise<{ credentials: ProviderCredential[] }> {
     return this.request(`/providers/${encodeURIComponent(providerId)}/credentials`);
@@ -1329,7 +1329,7 @@ class API {
     return response.json();
   }
 
-  // ==================== 自定义供应商 API ====================
+  // ==================== Custom provider API ====================
 
   static async listCustomProviders(): Promise<{ providers: CustomProviderInfo[] }> {
     return this.request("/custom-providers");
@@ -1371,11 +1371,11 @@ class API {
     return this.request(`/custom-providers/${id}/test`, { method: "POST" });
   }
 
-  // ==================== 用量统计（按 provider 分组）API ====================
+  // ==================== Usage stats (grouped by provider) API ====================
 
   /**
-   * 获取按 provider 分组的用量统计。
-   * @param params - 可选筛选：provider、start、end（ISO 日期字符串）
+   * Lấy thống kê theo provider.
+   * @param params - lọc tùy chọn: provider, start, end (ISO date)
    */
   static async getUsageStatsGrouped(
     params: { provider?: string; start?: string; end?: string } = {}
@@ -1388,11 +1388,11 @@ class API {
     return this.request(`/usage/stats?${searchParams.toString()}`);
   }
 
-  // ==================== 费用估算 API ====================
+  // ==================== Cost estimate API ====================
 
   /**
-   * 获取项目费用估算。
-   * @param projectName - 项目名称
+   * Lấy ước tính chi phí dự án.
+   * @param projectName - tên dự án
    */
   static async getCostEstimate(projectName: string): Promise<CostEstimateResponse> {
     return this.request(`/projects/${encodeURIComponent(projectName)}/cost-estimate`);

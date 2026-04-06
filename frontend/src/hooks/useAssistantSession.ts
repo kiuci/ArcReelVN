@@ -17,7 +17,7 @@ export interface AttachedImage {
 }
 
 // ---------------------------------------------------------------------------
-// Helpers — 从旧 use-assistant-state.js 移植
+// Helpers — port từ use-assistant-state.js
 // ---------------------------------------------------------------------------
 
 function parseSsePayload(event: MessageEvent): Record<string, unknown> {
@@ -33,7 +33,7 @@ function applyTurnPatch(prev: Turn[], patch: Record<string, unknown>): Turn[] {
   if (op === "reset") return (patch.turns as Turn[]) ?? [];
   if (op === "append" && patch.turn) {
     const newTurn = patch.turn as Turn;
-    // 当后端 append 真实 user turn 时，移除末尾的 optimistic turn 避免重复
+    // Khi backend append user turn thật, bỏ optimistic turn để tránh trùng
     if (
       newTurn.type === "user" &&
       prev.length > 0 &&
@@ -77,7 +77,7 @@ function findLatestUserTurn(turns: Turn[]): Turn | null {
 }
 
 // ---------------------------------------------------------------------------
-// localStorage helpers — 记住每个项目最后使用的会话
+// localStorage helpers — nhớ phiên cuối của từng dự án
 // ---------------------------------------------------------------------------
 
 const LAST_SESSION_KEY = "arcreel:lastSessionByProject";
@@ -97,7 +97,7 @@ function saveLastSessionId(projectName: string, sessionId: string): void {
     map[projectName] = sessionId;
     localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(map));
   } catch {
-    // 静默失败
+    // Thất bại im lặng
   }
 }
 
@@ -106,11 +106,11 @@ function saveLastSessionId(projectName: string, sessionId: string): void {
 // ---------------------------------------------------------------------------
 
 /**
- * 管理 AI 助手会话生命周期：
- * - 加载/创建会话
- * - 发送消息
- * - SSE 流式接收
- * - 中断会话
+ * Quản lý vòng đời session AI assistant:
+ * - tải/tạo session
+ * - gửi tin nhắn
+ * - nhận SSE stream
+ * - ngắt session
  */
 export function useAssistantSession(projectName: string | null) {
   const store = useAssistantStore;
@@ -153,8 +153,8 @@ export function useAssistantSession(projectName: string | null) {
     const snapshotTurns = (snapshot.turns as Turn[]) ?? [];
     const currentTurns = store.getState().turns;
 
-    // 保留末尾的 optimistic turn：仅当 snapshot 尚未包含当前轮 user 时。
-    // 使用内容匹配而非 UUID（optimistic UUID 永远不会匹配后端真实 UUID）。
+    // Giữ optimistic turn cuối nếu snapshot chưa có user turn hiện tại.
+    // Dùng so khớp nội dung thay vì UUID (optimistic UUID không bao giờ khớp).
     const lastTurn = currentTurns.at(-1);
     let shouldPreserveOptimistic = false;
 
@@ -187,7 +187,7 @@ export function useAssistantSession(projectName: string | null) {
     syncPendingQuestion(getPendingQuestionFromSnapshot(snapshot));
   }, [store, syncPendingQuestion]);
 
-  // 关闭流
+  // Đóng stream
   const closeStream = useCallback(() => {
     if (reconnectRef.current) {
       clearTimeout(reconnectRef.current);
@@ -200,10 +200,10 @@ export function useAssistantSession(projectName: string | null) {
     streamSessionRef.current = null;
   }, []);
 
-  // 连接 SSE 流
+  // Kết nối SSE stream
   const connectStream = useCallback(
     (sessionId: string) => {
-      // 如果已连接到同一 session 且连接健康，跳过重连
+      // Nếu đang nối cùng session và khỏe, bỏ qua reconnect
       if (
         streamRef.current &&
         streamSessionRef.current === sessionId &&
@@ -228,9 +228,9 @@ export function useAssistantSession(projectName: string | null) {
         const data = parseSsePayload(event as MessageEvent);
         const isSending = store.getState().sending;
 
-        // 正在发送消息时，后端可能尚未将 session 切为 "running"，
-        // 此时 SSE 连接到旧 "completed" session 会立即收到旧 snapshot + status 后断开。
-        // 忽略这种 stale snapshot 的 turns 和 status，保留前端的 optimistic 状态。
+        // Khi đang gửi, backend có thể chưa chuyển session sang "running",
+        // SSE tới session "completed" cũ sẽ nhận snapshot/status cũ rồi đóng.
+        // Bỏ qua snapshot/status cũ, giữ optimistic state ở frontend.
         if (isSending && typeof data.status === "string" && data.status !== "running") {
           return;
         }
@@ -240,9 +240,9 @@ export function useAssistantSession(projectName: string | null) {
         if (typeof data.status === "string") {
           store.getState().setSessionStatus(data.status as "idle");
           statusRef.current = data.status as string;
-          // 收到任何有效 status 都清除 sending（stale 的已在上方过滤）。
-          // 特别是 "running" 表示后端已确认收到消息，必须清除 sending，
-          // 否则后续的 "completed" 会被 status handler 的 isSending 守卫过滤掉。
+          // Nhận status hợp lệ thì clear sending (stale đã lọc ở trên).
+          // Đặc biệt "running" nghĩa là backend đã nhận, phải clear sending,
+          // nếu không thì "completed" sẽ bị isSending guard lọc mất.
           store.getState().setSending(false);
         }
       });
@@ -271,10 +271,10 @@ export function useAssistantSession(projectName: string | null) {
         const status = (data.status as string) ?? statusRef.current;
         const isSending = store.getState().sending;
 
-        // 正在发送消息时，忽略旧 session 的 terminal status。
-        // 后端对非 running session 的 SSE 会发 status:"completed" 后关闭连接，
-        // 不应让这个 stale status 触发 closeStream / setSending(false)。
-        // onerror 回调会在连接断开后自动重连到已变为 "running" 的 session。
+        // Khi đang gửi, bỏ qua terminal status của session cũ.
+        // Backend sẽ gửi status:"completed" cho session không running rồi đóng.
+        // Không để stale status gây closeStream/setSending(false).
+        // onerror sẽ reconnect tới session đã chuyển "running".
         if (isSending && TERMINAL.has(status) && status !== "error") {
           return;
         }
@@ -291,12 +291,12 @@ export function useAssistantSession(projectName: string | null) {
           }
           closeStream();
 
-          // Turn 结束后刷新会话列表，获取 SDK summary 标题
+          // Sau khi turn kết thúc, refresh session list để lấy summary
           if (projectName) {
             API.listAssistantSessions(projectName).then((res) => {
               const fresh = res.sessions ?? [];
               if (fresh.length > 0) store.getState().setSessions(fresh);
-            }).catch(() => {/* 静默失败 */});
+            }).catch(() => {/* Thất bại im lặng */});
           }
         }
       });
@@ -312,9 +312,9 @@ export function useAssistantSession(projectName: string | null) {
 
       source.onerror = () => {
         if (!isActiveStream()) return;
-        // 重连条件：session 正在运行，或者前端正在发送消息。
-        // 后者处理后端对旧 "completed" session 的 SSE 立即关闭的情况：
-        // 连接断开后需要重连，此时后端已将 session 设为 "running"。
+        // Điều kiện reconnect: session chạy hoặc frontend đang gửi.
+        // Trường hợp SSE của session "completed" cũ đóng ngay:
+        // cần reconnect vì backend đã set session "running".
         if (statusRef.current === "running" || store.getState().sending) {
           reconnectRef.current = setTimeout(() => {
             connectStream(sessionId);
@@ -325,7 +325,7 @@ export function useAssistantSession(projectName: string | null) {
     [applySnapshot, clearPendingQuestion, projectName, closeStream, store, syncPendingQuestion],
   );
 
-  // 加载会话
+  // Tải session
   useEffect(() => {
     if (!projectName) return;
     let cancelled = false;
@@ -333,12 +333,12 @@ export function useAssistantSession(projectName: string | null) {
     async function init() {
       store.getState().setMessagesLoading(true);
       try {
-        // 获取会话列表
+        // Lấy danh sách session
         const res = await API.listAssistantSessions(projectName!);
         const sessions = res.sessions ?? [];
         store.getState().setSessions(sessions);
 
-        // 优先使用上次选择的会话（如果仍存在于列表中）
+        // Ưu tiên session lần trước nếu còn tồn tại
         const lastId = getLastSessionId(projectName!);
         const sessionId = (lastId && sessions.some((s: SessionMeta) => s.id === lastId))
           ? lastId
@@ -353,7 +353,7 @@ export function useAssistantSession(projectName: string | null) {
 
         store.getState().setCurrentSessionId(sessionId);
 
-        // 加载会话快照
+        // Tải snapshot session
         const session = await API.getAssistantSession(projectName!, sessionId);
         const raw = session as Record<string, unknown>;
         const sessionObj = (raw.session ?? raw) as Record<string, unknown>;
@@ -369,13 +369,13 @@ export function useAssistantSession(projectName: string | null) {
           applySnapshot(snapshot);
         }
       } catch {
-        // 静默失败
+        // Thất bại im lặng
       } finally {
         if (!cancelled) store.getState().setMessagesLoading(false);
       }
     }
 
-    // 加载技能列表
+    // Tải danh sách kỹ năng
     API.listAssistantSkills(projectName)
       .then((res) => {
         if (!cancelled) store.getState().setSkills(res.skills ?? []);
@@ -399,7 +399,7 @@ export function useAssistantSession(projectName: string | null) {
     store,
   ]);
 
-  // 发送消息
+  // Gửi tin nhắn
   const sendMessage = useCallback(
     async (content: string, images?: AttachedImage[]) => {
       if ((!content.trim() && (!images || images.length === 0)) || store.getState().sending) return;
@@ -413,13 +413,13 @@ export function useAssistantSession(projectName: string | null) {
       store.getState().setError(null);
 
       try {
-        // 提取 base64 数据
+        // Tách dữ liệu base64
         const imagePayload = images?.map((img) => ({
           data: img.dataUrl.split(",")[1] ?? "",
           media_type: img.mimeType,
         }));
 
-        // 乐观更新：立即在 UI 上显示用户消息
+        // Optimistic update: hiển thị tin nhắn ngay
         const optimisticContent: import("@/types").ContentBlock[] = [
           ...(imagePayload ?? []).map((img) => ({
             type: "image" as const,
@@ -442,7 +442,7 @@ export function useAssistantSession(projectName: string | null) {
         statusRef.current = "running";
         store.getState().setSessionStatus("running");
 
-        // 统一发送（新建或已有会话）
+        // Gửi thống nhất (session mới hoặc có sẵn)
         const result = await API.sendAssistantMessage(
           projectName!,
           content,
@@ -454,12 +454,12 @@ export function useAssistantSession(projectName: string | null) {
 
         const returnedSessionId = result.session_id;
 
-        // 新会话：更新 store
+        // Session mới: cập nhật store
         if (!sessionId) {
           const newSession: SessionMeta = {
             id: returnedSessionId,
             project_name: projectName!,
-            title: content.trim().slice(0, 30) || "图片消息",
+            title: content.trim().slice(0, 30) || "Tin nhắn ảnh",
             status: "running",
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
@@ -479,7 +479,7 @@ export function useAssistantSession(projectName: string | null) {
         if (sessionId && optimisticUuid) {
           restoreFailedSend(sessionId, optimisticUuid, previousStatus);
         } else {
-          // 新会话创建失败：回滚到 draft 模式
+          // Tạo session mới thất bại: rollback về draft
           store.getState().setTurns(store.getState().turns.filter(t => t.uuid !== optimisticUuid));
           store.getState().setIsDraftSession(true);
           store.getState().setCurrentSessionId(null);
@@ -512,7 +512,7 @@ export function useAssistantSession(projectName: string | null) {
     [projectName, store],
   );
 
-  // 中断会话
+  // Ngắt session
   const interrupt = useCallback(async () => {
     const sessionId = store.getState().currentSessionId;
     if (!projectName || !sessionId || statusRef.current !== "running") return;
@@ -526,7 +526,7 @@ export function useAssistantSession(projectName: string | null) {
     }
   }, [projectName, store]);
 
-  // 创建新会话（懒创建：仅清空状态，实际创建延迟到首次发消息时）
+  // Tạo session mới (lazy: chỉ reset state, tạo khi gửi tin đầu tiên)
   const createNewSession = useCallback(async () => {
     if (!projectName) return;
 
@@ -541,7 +541,7 @@ export function useAssistantSession(projectName: string | null) {
     statusRef.current = "idle";
   }, [projectName, clearPendingQuestion, closeStream, invalidatePendingSend, store]);
 
-  // 切换到指定会话
+  // Chuyển sang session chỉ định
   const switchSession = useCallback(async (sessionId: string) => {
     if (store.getState().currentSessionId === sessionId) return;
 
@@ -554,7 +554,7 @@ export function useAssistantSession(projectName: string | null) {
     clearPendingQuestion();
     store.getState().setMessagesLoading(true);
 
-    // 记住选择
+    // Lưu lựa chọn
     if (projectName) saveLastSessionId(projectName, sessionId);
 
     try {
@@ -572,13 +572,13 @@ export function useAssistantSession(projectName: string | null) {
         applySnapshot(snapshot);
       }
     } catch {
-      // 静默失败
+      // Thất bại im lặng
     } finally {
       store.getState().setMessagesLoading(false);
     }
   }, [projectName, applySnapshot, clearPendingQuestion, closeStream, connectStream, invalidatePendingSend, store]);
 
-  // 删除会话
+  // Xoá session
   const deleteSession = useCallback(async (sessionId: string) => {
     if (!projectName) return;
     try {
@@ -586,7 +586,7 @@ export function useAssistantSession(projectName: string | null) {
       const sessions = store.getState().sessions.filter((s) => s.id !== sessionId);
       store.getState().setSessions(sessions);
 
-      // 如果删除的是当前会话，切换到下一个
+      // Nếu xoá session hiện tại, chuyển sang session khác
       if (store.getState().currentSessionId === sessionId) {
         if (sessions.length > 0) {
           await switchSession(sessions[0].id);
@@ -602,7 +602,7 @@ export function useAssistantSession(projectName: string | null) {
         }
       }
     } catch {
-      // 静默失败
+      // Thất bại im lặng
     }
   }, [projectName, clearPendingQuestion, closeStream, invalidatePendingSend, switchSession, store]);
 
