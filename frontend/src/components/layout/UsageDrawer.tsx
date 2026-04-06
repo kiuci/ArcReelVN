@@ -6,7 +6,7 @@ import { Popover } from "@/components/ui/Popover";
 import type { CallType } from "@/types/provider";
 
 // ---------------------------------------------------------------------------
-// UsageDrawer — 费用明细抽屉面板
+// UsageDrawer — Bảng chi tiết chi phí
 // ---------------------------------------------------------------------------
 
 interface UsageDrawerProps {
@@ -17,9 +17,9 @@ interface UsageDrawerProps {
 }
 
 const CALL_TYPE_CONFIG: Record<CallType, { icon: typeof Image; color: string; label: string }> = {
-  video: { icon: Video, color: "text-purple-400", label: "视频" },
-  text: { icon: FileText, color: "text-green-400", label: "文本" },
-  image: { icon: Image, color: "text-blue-400", label: "图片" },
+  video: { icon: Video, color: "text-purple-400", label: "Video" },
+  text: { icon: FileText, color: "text-green-400", label: "Văn bản" },
+  image: { icon: Image, color: "text-blue-400", label: "Hình ảnh" },
 };
 
 
@@ -78,7 +78,7 @@ export function UsageDrawer({ open, onClose, projectName, anchorRef }: UsageDraw
       <div className="flex items-center justify-between border-b border-gray-800 px-4 py-3">
         <div className="flex items-center gap-2">
           <DollarSign className="h-4 w-4 text-indigo-400" />
-          <h3 className="text-sm font-medium text-gray-200">费用明细</h3>
+          <h3 className="text-sm font-medium text-gray-200">Chi tiết chi phí</h3>
         </div>
         <button
           type="button"
@@ -92,7 +92,7 @@ export function UsageDrawer({ open, onClose, projectName, anchorRef }: UsageDraw
       {/* Stats summary */}
       <div className="grid grid-cols-5 gap-2 border-b border-gray-800 px-4 py-3">
         <StatBlock
-          label="总费用"
+          label="Tổng chi phí"
           value={
             costSummary.length === 1
               ? costSummary[0]
@@ -100,18 +100,18 @@ export function UsageDrawer({ open, onClose, projectName, anchorRef }: UsageDraw
           }
           accent
         />
-        <StatBlock label="图片" value={String(stats?.image_count ?? 0)} icon={<Image className="h-3 w-3 text-blue-400" />} />
-        <StatBlock label="视频" value={String(stats?.video_count ?? 0)} icon={<Video className="h-3 w-3 text-purple-400" />} />
-        <StatBlock label="文本" value={String(stats?.text_count ?? 0)} icon={<FileText className="h-3 w-3 text-green-400" />} />
-        <StatBlock label="失败" value={String(stats?.failed_count ?? 0)} icon={<AlertCircle className="h-3 w-3 text-red-400" />} />
+        <StatBlock label="Hình ảnh" value={String(stats?.image_count ?? 0)} icon={<Image className="h-3 w-3 text-blue-400" />} />
+        <StatBlock label="Video" value={String(stats?.video_count ?? 0)} icon={<Video className="h-3 w-3 text-purple-400" />} />
+        <StatBlock label="Văn bản" value={String(stats?.text_count ?? 0)} icon={<FileText className="h-3 w-3 text-green-400" />} />
+        <StatBlock label="Lỗi" value={String(stats?.failed_count ?? 0)} icon={<AlertCircle className="h-3 w-3 text-red-400" />} />
       </div>
 
       {/* Call records */}
       <div className="max-h-72 overflow-y-auto">
         {callsLoading ? (
-          <div className="flex items-center justify-center py-8 text-xs text-gray-500">加载中...</div>
+          <div className="flex items-center justify-center py-8 text-xs text-gray-500">Đang tải...</div>
         ) : calls.length === 0 ? (
-          <div className="flex items-center justify-center py-8 text-xs text-gray-500">暂无调用记录</div>
+          <div className="flex items-center justify-center py-8 text-xs text-gray-500">Chưa có lịch sử gọi</div>
         ) : (
           <ul className="divide-y divide-gray-800">
             {calls.map((call) => {
@@ -142,8 +142,8 @@ export function UsageDrawer({ open, onClose, projectName, anchorRef }: UsageDraw
                     <span className="truncate">{call.model}</span>
                     {call.call_type === "text" ? (
                       <>
-                        {call.input_tokens != null && <span>输入 {call.input_tokens.toLocaleString()}</span>}
-                        {call.output_tokens != null && <span>输出 {call.output_tokens.toLocaleString()} tokens</span>}
+                        {call.input_tokens != null && <span>Input {call.input_tokens.toLocaleString()}</span>}
+                        {call.output_tokens != null && <span>Output {call.output_tokens.toLocaleString()} tokens</span>}
                       </>
                     ) : (
                       <>
@@ -169,7 +169,7 @@ export function UsageDrawer({ open, onClose, projectName, anchorRef }: UsageDraw
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between border-t border-gray-800 px-4 py-2">
-          <span className="text-[10px] text-gray-500">{total} 条记录</span>
+          <span className="text-[10px] text-gray-500">{total} bản ghi</span>
           <div className="flex items-center gap-1">
             <button
               type="button"
