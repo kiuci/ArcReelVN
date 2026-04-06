@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { API, type TaskStreamOptions } from "@/api";
-import type { TaskItem } from "@/types";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { API, type TaskStreamOptions } from"@/api";
+import type { TaskItem } from"@/types";
 
 type JsonResponseOptions = {
   ok?: boolean;
@@ -17,10 +17,10 @@ function mockResponse(options: JsonResponseOptions = {}): Response {
   const {
     ok = true,
     status = ok ? 200 : 400,
-    statusText = "OK",
+    statusText ="OK",
     jsonData = {},
     jsonError,
-    textData = "",
+    textData ="",
     blobData = new Blob(),
     headers = {},
   } = options;
@@ -40,21 +40,21 @@ function mockResponse(options: JsonResponseOptions = {}): Response {
 
 function makeTask(overrides: Partial<TaskItem> = {}): TaskItem {
   return {
-    task_id: "task-1",
-    project_name: "demo",
-    task_type: "storyboard",
-    media_type: "image",
-    resource_id: "segment-1",
+    task_id:"task-1",
+    project_name:"demo",
+    task_type:"storyboard",
+    media_type:"image",
+    resource_id:"segment-1",
     script_file: null,
     payload: {},
-    status: "queued",
+    status:"queued",
     result: null,
     error_message: null,
-    source: "webui",
-    queued_at: "2026-02-01T00:00:00Z",
+    source:"webui",
+    queued_at:"2026-02-01T00:00:00Z",
     started_at: null,
     finished_at: null,
-    updated_at: "2026-02-01T00:00:00Z",
+    updated_at:"2026-02-01T00:00:00Z",
     ...overrides,
   };
 }
@@ -98,7 +98,7 @@ describe("API", () => {
 
       expect(result).toEqual({ ok: true });
       expect(fetchMock).toHaveBeenCalledWith("/api/v1/projects", {
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type":"application/json" },
       });
     });
 
@@ -106,8 +106,8 @@ describe("API", () => {
       const fetchMock = vi.fn().mockResolvedValue(
         mockResponse({
           ok: false,
-          jsonData: { detail: "boom" },
-          statusText: "Bad Request",
+          jsonData: { detail:"boom" },
+          statusText:"Bad Request",
         }),
       );
       vi.stubGlobal("fetch", fetchMock);
@@ -119,7 +119,7 @@ describe("API", () => {
       const fetchMock = vi.fn().mockResolvedValue(
         mockResponse({
           ok: false,
-          statusText: "Service Unavailable",
+          statusText:"Service Unavailable",
           jsonError: new Error("not json"),
         }),
       );
@@ -133,15 +133,15 @@ describe("API", () => {
         mockResponse({
           ok: false,
           status: 401,
-          statusText: "Unauthorized",
+          statusText:"Unauthorized",
         }),
       );
       vi.stubGlobal("fetch", fetchMock);
-      const clearTokenMock = vi.spyOn(await import("@/utils/auth"), "clearToken");
-      const location = { href: "/app" };
+      const clearTokenMock = vi.spyOn(await import("@/utils/auth"),"clearToken");
+      const location = { href:"/app" };
       vi.stubGlobal("location", location);
 
-      await expect(API.request("/projects")).rejects.toThrow("认证已过期，请重新登录");
+      await expect(API.request("/projects")).rejects.toThrow("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
 
       expect(clearTokenMock).toHaveBeenCalledTimes(1);
       expect(location.href).toBe("/login");
@@ -151,104 +151,103 @@ describe("API", () => {
   describe("request-based wrappers", () => {
     it("covers project, character, clue, script and generation endpoints", async () => {
       const requestSpy = vi
-        .spyOn(API, "request")
+        .spyOn(API,"request")
         .mockResolvedValue({ success: true } as never);
 
       await API.listProjects();
       await API.createProject("Demo");
       await API.createProject("Untitled");
       await API.getProject("a b");
-      await API.updateProject("demo", { style: "Anime" });
+      await API.updateProject("demo", { style:"Anime" });
       await API.deleteProject("demo");
 
-      await API.addCharacter("demo", "Hero", "brave");
-      await API.updateCharacter("demo", "Hero", { description: "updated" });
-      await API.deleteCharacter("demo", "Hero");
+      await API.addCharacter("demo","Hero","brave");
+      await API.updateCharacter("demo","Hero", { description:"updated" });
+      await API.deleteCharacter("demo","Hero");
 
-      await API.addClue("demo", "Key", "prop", "important");
-      await API.updateClue("demo", "Key", { importance: "minor" });
-      await API.deleteClue("demo", "Key");
+      await API.addClue("demo","Key","prop","important");
+      await API.updateClue("demo","Key", { importance:"minor" });
+      await API.deleteClue("demo","Key");
 
-      await API.getScript("demo", "episode 1.json");
-      await API.updateScene("demo", "scene-1", "episode_1.json", { x: 1 });
-      await API.updateSegment("demo", "segment-1", { y: 2 });
+      await API.getScript("demo","episode 1.json");
+      await API.updateScene("demo","scene-1","episode_1.json", { x: 1 });
+      await API.updateSegment("demo","segment-1", { y: 2 });
 
       await API.getSystemConfig();
-      await API.updateSystemConfig({ default_image_backend: "vertex" });
+      await API.updateSystemConfig({ default_image_backend:"vertex" });
       await API.listFiles("demo");
       await API.listDrafts("demo");
       await API.deleteDraft("demo", 1, 2);
       await API.generateOverview("demo");
-      await API.updateOverview("demo", { synopsis: "new" });
+      await API.updateOverview("demo", { synopsis:"new" });
 
-      await API.generateStoryboard("demo", "seg-1", "img", "episode_1.json");
-      await API.generateVideo("demo", "seg-1", "vid", "episode_1.json");
-      await API.generateCharacter("demo", "Hero", "prompt");
-      await API.generateClue("demo", "Key", "prompt");
+      await API.generateStoryboard("demo","seg-1","img","episode_1.json");
+      await API.generateVideo("demo","seg-1","vid","episode_1.json");
+      await API.generateCharacter("demo","Hero","prompt");
+      await API.generateClue("demo","Key","prompt");
 
       expect(requestSpy).toHaveBeenCalledWith("/projects");
       expect(requestSpy).toHaveBeenCalledWith("/projects", {
-        method: "POST",
+        method:"POST",
         body: JSON.stringify({
-          title: "Demo",
-          style: "",
-          content_mode: "narration",
+          title:"Demo",
+          style:"",
+          content_mode:"narration",
         }),
       });
       expect(requestSpy).toHaveBeenCalledWith("/projects", {
-        method: "POST",
+        method:"POST",
         body: JSON.stringify({
-          title: "Untitled",
-          style: "",
-          content_mode: "narration",
+          title:"Untitled",
+          style:"",
+          content_mode:"narration",
         }),
       });
       expect(requestSpy).toHaveBeenCalledWith("/projects/a%20b");
       expect(requestSpy).toHaveBeenCalledWith("/projects/demo", {
-        method: "PATCH",
-        body: JSON.stringify({ style: "Anime" }),
+        method:"PATCH",
+        body: JSON.stringify({ style:"Anime" }),
       });
       expect(requestSpy).toHaveBeenCalledWith("/projects/demo", {
-        method: "DELETE",
+        method:"DELETE",
       });
       expect(requestSpy).toHaveBeenCalledWith("/projects/demo/characters", {
-        method: "POST",
+        method:"POST",
         body: JSON.stringify({
-          name: "Hero",
-          description: "brave",
-          voice_style: "",
+          name:"Hero",
+          description:"brave",
+          voice_style:"",
         }),
       });
       expect(requestSpy).toHaveBeenCalledWith("/projects/demo/clues", {
-        method: "POST",
+        method:"POST",
         body: JSON.stringify({
-          name: "Key",
-          clue_type: "prop",
-          description: "important",
-          importance: "major",
+          name:"Key",
+          clue_type:"prop",
+          description:"important",
+          importance:"major",
         }),
       });
-      expect(requestSpy).toHaveBeenCalledWith(
-        "/projects/demo/scripts/episode%201.json",
+      expect(requestSpy).toHaveBeenCalledWith("/projects/demo/scripts/episode%201.json",
       );
       expect(requestSpy).toHaveBeenCalledWith("/projects/demo/scenes/scene-1", {
-        method: "PATCH",
-        body: JSON.stringify({ script_file: "episode_1.json", updates: { x: 1 } }),
+        method:"PATCH",
+        body: JSON.stringify({ script_file:"episode_1.json", updates: { x: 1 } }),
       });
       expect(requestSpy).toHaveBeenCalledWith("/projects/demo/segments/segment-1", {
-        method: "PATCH",
+        method:"PATCH",
         body: JSON.stringify({ y: 2 }),
       });
       expect(requestSpy).toHaveBeenCalledWith("/system/config");
       expect(requestSpy).toHaveBeenCalledWith("/system/config", {
-        method: "PATCH",
-        body: JSON.stringify({ default_image_backend: "vertex" }),
+        method:"PATCH",
+        body: JSON.stringify({ default_image_backend:"vertex" }),
       });
       expect(requestSpy).toHaveBeenCalledWith("/projects/demo/generate/video/seg-1", {
-        method: "POST",
+        method:"POST",
         body: JSON.stringify({
-          prompt: "vid",
-          script_file: "episode_1.json",
+          prompt:"vid",
+          script_file:"episode_1.json",
           duration_seconds: 4,
         }),
       });
@@ -256,100 +255,92 @@ describe("API", () => {
 
     it("rejects unsupported project mode updates before sending the request", async () => {
       const requestSpy = vi
-        .spyOn(API, "request")
+        .spyOn(API,"request")
         .mockResolvedValue({ success: true } as never);
 
       await expect(
-        API.updateProject("demo", { content_mode: "drama" } as never),
-      ).rejects.toThrow("项目创建后不支持修改 content_mode 或 aspect_ratio");
+        API.updateProject("demo", { content_mode:"drama" } as never),
+      ).rejects.toThrow("Sau khi tạo dự án không thể đổi content_mode hoặc aspect_ratio");
       await expect(
-        API.updateProject("demo", { aspect_ratio: { video: "16:9" } } as never),
-      ).rejects.toThrow("项目创建后不支持修改 content_mode 或 aspect_ratio");
+        API.updateProject("demo", { aspect_ratio: { video:"16:9" } } as never),
+      ).rejects.toThrow("Sau khi tạo dự án không thể đổi content_mode hoặc aspect_ratio");
       expect(requestSpy).not.toHaveBeenCalled();
     });
 
     it("covers task, assistant, version and usage query builders", async () => {
       const requestSpy = vi
-        .spyOn(API, "request")
+        .spyOn(API,"request")
         .mockResolvedValue({ success: true } as never);
 
       await API.getTask("task id");
       await API.listTasks({
-        projectName: "demo",
-        status: "running",
-        taskType: "video",
-        source: "webui",
+        projectName:"demo",
+        status:"running",
+        taskType:"video",
+        source:"webui",
         page: 2,
         pageSize: 10,
       });
       await API.listProjectTasks("demo", {
-        status: "failed",
-        taskType: "image",
-        source: "agent",
+        status:"failed",
+        taskType:"image",
+        source:"agent",
         page: 3,
         pageSize: 20,
       });
       await API.getTaskStats("demo");
-      await API.getVersions("demo", "storyboards", "seg-1");
-      await API.restoreVersion("demo", "storyboards", "seg-1", 3);
+      await API.getVersions("demo","storyboards","seg-1");
+      await API.restoreVersion("demo","storyboards","seg-1", 3);
       await API.deleteStyleImage("demo");
-      await API.updateStyleDescription("demo", "moody");
+      await API.updateStyleDescription("demo","moody");
 
-      await API.listAssistantSessions("demo", "running");
-      await API.getAssistantSession("demo", "session-1");
-      await API.getAssistantSnapshot("demo", "session-1");
-      await API.sendAssistantMessage("demo", "hello", "session-1");
-      await API.interruptAssistantSession("demo", "session-1");
-      await API.answerAssistantQuestion("demo", "session-1", "q-1", { key: "a" });
+      await API.listAssistantSessions("demo","running");
+      await API.getAssistantSession("demo","session-1");
+      await API.getAssistantSnapshot("demo","session-1");
+      await API.sendAssistantMessage("demo","hello","session-1");
+      await API.interruptAssistantSession("demo","session-1");
+      await API.answerAssistantQuestion("demo","session-1","q-1", { key:"a" });
       await API.listAssistantSkills("demo");
-      await API.deleteAssistantSession("demo", "session-1");
+      await API.deleteAssistantSession("demo","session-1");
 
       await API.getUsageStats({
-        projectName: "demo",
-        startDate: "2026-01-01",
-        endDate: "2026-02-01",
+        projectName:"demo",
+        startDate:"2026-01-01",
+        endDate:"2026-02-01",
       });
       await API.getUsageCalls({
-        projectName: "demo",
-        callType: "image",
-        status: "succeeded",
-        startDate: "2026-01-01",
-        endDate: "2026-02-01",
+        projectName:"demo",
+        callType:"image",
+        status:"succeeded",
+        startDate:"2026-01-01",
+        endDate:"2026-02-01",
         page: 1,
         pageSize: 50,
       });
       await API.getUsageProjects();
 
       expect(requestSpy).toHaveBeenCalledWith("/tasks/task%20id");
-      expect(requestSpy).toHaveBeenCalledWith(
-        "/tasks?project_name=demo&status=running&task_type=video&source=webui&page=2&page_size=10",
+      expect(requestSpy).toHaveBeenCalledWith("/tasks?project_name=demo&status=running&task_type=video&source=webui&page=2&page_size=10",
       );
-      expect(requestSpy).toHaveBeenCalledWith(
-        "/projects/demo/tasks?status=failed&task_type=image&source=agent&page=3&page_size=20",
+      expect(requestSpy).toHaveBeenCalledWith("/projects/demo/tasks?status=failed&task_type=image&source=agent&page=3&page_size=20",
       );
       expect(requestSpy).toHaveBeenCalledWith("/tasks/stats?project_name=demo");
-      expect(requestSpy).toHaveBeenCalledWith(
-        "/projects/demo/assistant/sessions?status=running",
+      expect(requestSpy).toHaveBeenCalledWith("/projects/demo/assistant/sessions?status=running",
       );
       expect(requestSpy).toHaveBeenCalledWith("/projects/demo/assistant/skills");
-      expect(requestSpy).toHaveBeenCalledWith(
-        "/usage/stats?project_name=demo&start_date=2026-01-01&end_date=2026-02-01",
+      expect(requestSpy).toHaveBeenCalledWith("/usage/stats?project_name=demo&start_date=2026-01-01&end_date=2026-02-01",
       );
-      expect(requestSpy).toHaveBeenCalledWith(
-        "/usage/calls?project_name=demo&call_type=image&status=succeeded&start_date=2026-01-01&end_date=2026-02-01&page=1&page_size=50",
+      expect(requestSpy).toHaveBeenCalledWith("/usage/calls?project_name=demo&call_type=image&status=succeeded&start_date=2026-01-01&end_date=2026-02-01&page=1&page_size=50",
       );
       expect(requestSpy).toHaveBeenCalledWith("/usage/projects");
     });
 
     it("builds static file and stream urls", () => {
-      expect(API.getFileUrl("my project", "source/a.txt")).toBe(
-        "/api/v1/files/my%20project/source/a.txt",
+      expect(API.getFileUrl("my project","source/a.txt")).toBe("/api/v1/files/my%20project/source/a.txt",
       );
-      expect(API.getFileUrl("my project", "source/a.txt", 3)).toBe(
-        "/api/v1/files/my%20project/source/a.txt?v=3",
+      expect(API.getFileUrl("my project","source/a.txt", 3)).toBe("/api/v1/files/my%20project/source/a.txt?v=3",
       );
-      expect(API.getAssistantStreamUrl("demo", "session-1")).toBe(
-        "/api/v1/projects/demo/assistant/sessions/session-1/stream",
+      expect(API.getAssistantStreamUrl("demo","session-1")).toBe("/api/v1/projects/demo/assistant/sessions/session-1/stream",
       );
     });
   });
@@ -357,17 +348,16 @@ describe("API", () => {
   describe("fetch-based wrappers", () => {
     it("uploads files via multipart form and returns JSON", async () => {
       const fetchMock = vi.fn().mockResolvedValue(
-        mockResponse({ jsonData: { success: true, path: "p", url: "u" } }),
+        mockResponse({ jsonData: { success: true, path:"p", url:"u" } }),
       );
       vi.stubGlobal("fetch", fetchMock);
 
-      const file = new File(["hello"], "demo.txt", { type: "text/plain" });
-      const result = await API.uploadFile("my project", "source", file, "x y");
+      const file = new File(["hello"],"demo.txt", { type:"text/plain" });
+      const result = await API.uploadFile("my project","source", file,"x y");
 
-      expect(result).toEqual({ success: true, path: "p", url: "u" });
+      expect(result).toEqual({ success: true, path:"p", url:"u" });
       expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(fetchMock.mock.calls[0][0]).toBe(
-        "/api/v1/projects/my%20project/upload/source?name=x%20y",
+      expect(fetchMock.mock.calls[0][0]).toBe("/api/v1/projects/my%20project/upload/source?name=x%20y",
       );
       expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe("POST");
       expect((fetchMock.mock.calls[0][1] as RequestInit).body).toBeInstanceOf(FormData);
@@ -377,59 +367,56 @@ describe("API", () => {
       const fetchMock = vi.fn().mockResolvedValue(
         mockResponse({
           ok: false,
-          statusText: "Bad Request",
-          jsonData: { detail: "上传失败" },
+          statusText:"Bad Request",
+          jsonData: { detail:"Tải lên thất bại" },
         }),
       );
       vi.stubGlobal("fetch", fetchMock);
-      const file = new File(["hello"], "demo.txt", { type: "text/plain" });
+      const file = new File(["hello"],"demo.txt", { type:"text/plain" });
 
-      await expect(API.uploadFile("demo", "source", file)).rejects.toThrow("上传失败");
+      await expect(API.uploadFile("demo","source", file)).rejects.toThrow("Tải lên thất bại");
     });
 
     it("handles source and draft text APIs", async () => {
       const fetchMock = vi
         .fn()
-        .mockResolvedValueOnce(mockResponse({ textData: "source content" }))
+        .mockResolvedValueOnce(mockResponse({ textData:"source content" }))
         .mockResolvedValueOnce(
-          mockResponse({ jsonData: { success: true }, statusText: "OK" }),
+          mockResponse({ jsonData: { success: true }, statusText:"OK" }),
         )
         .mockResolvedValueOnce(
-          mockResponse({ jsonData: { success: true }, statusText: "OK" }),
+          mockResponse({ jsonData: { success: true }, statusText:"OK" }),
         )
-        .mockResolvedValueOnce(mockResponse({ textData: "draft content" }))
+        .mockResolvedValueOnce(mockResponse({ textData:"draft content" }))
         .mockResolvedValueOnce(
-          mockResponse({ jsonData: { success: true }, statusText: "OK" }),
+          mockResponse({ jsonData: { success: true }, statusText:"OK" }),
         );
       vi.stubGlobal("fetch", fetchMock);
 
-      await expect(API.getSourceContent("demo", "source.txt")).resolves.toBe(
-        "source content",
+      await expect(API.getSourceContent("demo","source.txt")).resolves.toBe("source content",
       );
-      await expect(API.saveSourceFile("demo", "source.txt", "hello")).resolves.toEqual({
+      await expect(API.saveSourceFile("demo","source.txt","hello")).resolves.toEqual({
         success: true,
       });
-      await expect(API.deleteSourceFile("demo", "source.txt")).resolves.toEqual({
+      await expect(API.deleteSourceFile("demo","source.txt")).resolves.toEqual({
         success: true,
       });
       await expect(API.getDraftContent("demo", 1, 2)).resolves.toBe("draft content");
-      await expect(API.saveDraft("demo", 1, 2, "draft")).resolves.toEqual({
+      await expect(API.saveDraft("demo", 1, 2,"draft")).resolves.toEqual({
         success: true,
       });
 
       expect(fetchMock).toHaveBeenNthCalledWith(
-        2,
-        "/api/v1/projects/demo/source/source.txt",
+        2,"/api/v1/projects/demo/source/source.txt",
         {
-          method: "PUT",
-          headers: { "Content-Type": "text/plain" },
-          body: "hello",
+          method:"PUT",
+          headers: {"Content-Type":"text/plain" },
+          body:"hello",
         },
       );
       expect(fetchMock).toHaveBeenNthCalledWith(
-        3,
-        "/api/v1/projects/demo/source/source.txt",
-        { method: "DELETE" },
+        3,"/api/v1/projects/demo/source/source.txt",
+        { method:"DELETE" },
       );
     });
 
@@ -437,14 +424,13 @@ describe("API", () => {
       const fetchMock = vi.fn().mockResolvedValue(
         mockResponse({
           ok: false,
-          statusText: "Not Found",
+          statusText:"Not Found",
           jsonError: new Error("invalid json"),
         }),
       );
       vi.stubGlobal("fetch", fetchMock);
 
-      await expect(API.getSourceContent("demo", "missing.txt")).rejects.toThrow(
-        "Not Found",
+      await expect(API.getSourceContent("demo","missing.txt")).rejects.toThrow("Not Found",
       );
     });
 
@@ -453,14 +439,14 @@ describe("API", () => {
         mockResponse({
           jsonData: {
             success: true,
-            style_image: "image.png",
-            style_description: "style",
-            url: "/x",
+            style_image:"image.png",
+            style_description:"style",
+            url:"/x",
           },
         }),
       );
       vi.stubGlobal("fetch", fetchMock);
-      const file = new File(["img"], "style.png", { type: "image/png" });
+      const file = new File(["img"],"style.png", { type:"image/png" });
 
       const res = await API.uploadStyleImage("demo", file);
       expect(res.success).toBe(true);
@@ -475,17 +461,17 @@ describe("API", () => {
           mockResponse({
             jsonData: {
               success: true,
-              project_name: "demo",
+              project_name:"demo",
               project: {
-                title: "Demo",
-                content_mode: "narration",
-                style: "Anime",
+                title:"Demo",
+                content_mode:"narration",
+                style:"Anime",
                 episodes: [],
                 characters: {},
                 clues: {},
               },
               warnings: [],
-              conflict_resolution: "none",
+              conflict_resolution:"none",
               diagnostics: {
                 auto_fixed: [],
                 warnings: [],
@@ -496,21 +482,21 @@ describe("API", () => {
         .mockResolvedValueOnce(
           mockResponse({
             ok: false,
-            statusText: "Bad Request",
+            statusText:"Bad Request",
             jsonData: {
-              detail: "导入包校验失败",
-              errors: ["缺少 project.json", "缺少 scripts/episode_1.json"],
-              warnings: ["发现未识别的附加文件/目录: extra"],
+              detail:"Kiểm tra gói import thất bại",
+              errors: ["Thiếu project.json","Thiếu scripts/episode_1.json"],
+              warnings: ["Phát hiện tệp/thư mục không nhận diện: extra"],
               diagnostics: {
                 blocking: [
-                  { code: "validation_error", message: "缺少 project.json" },
-                  { code: "validation_error", message: "缺少 scripts/episode_1.json" },
+                  { code:"lỗi xác thực", message:"Thiếu project.json" },
+                  { code:"lỗi xác thực", message:"Thiếu scripts/episode_1.json" },
                 ],
                 auto_fixable: [
-                  { code: "missing_clues_field", message: "segments[0]: 补全缺失字段 clues_in_segment" },
+                  { code:"missing_clues_field", message:"segments[0]: bổ sung thiếu trường clues_in_segment" },
                 ],
                 warnings: [
-                  { code: "validation_warning", message: "发现未识别的附加文件/目录: extra" },
+                  { code:"cảnh báo xác thực", message:"Phát hiện tệp/thư mục không nhận diện: extra" },
                 ],
               },
             },
@@ -518,25 +504,25 @@ describe("API", () => {
         );
       vi.stubGlobal("fetch", fetchMock);
 
-      const file = new File(["zip"], "demo.zip", { type: "application/zip" });
-      const result = await API.importProject(file, "overwrite");
+      const file = new File(["zip"],"demo.zip", { type:"application/zip" });
+      const result = await API.importProject(file,"overwrite");
       expect(result.project_name).toBe("demo");
 
       await expect(API.importProject(file)).rejects.toMatchObject({
-        message: "导入包校验失败",
-        detail: "导入包校验失败",
-        errors: ["缺少 project.json", "缺少 scripts/episode_1.json"],
-        warnings: ["发现未识别的附加文件/目录: extra"],
+        message:"Kiểm tra gói import thất bại",
+        detail:"Kiểm tra gói import thất bại",
+        errors: ["Thiếu project.json","Thiếu scripts/episode_1.json"],
+        warnings: ["Phát hiện tệp/thư mục không nhận diện: extra"],
         diagnostics: {
           blocking: [
-            { code: "validation_error", message: "缺少 project.json" },
-            { code: "validation_error", message: "缺少 scripts/episode_1.json" },
+            { code:"lỗi xác thực", message:"Thiếu project.json" },
+            { code:"lỗi xác thực", message:"Thiếu scripts/episode_1.json" },
           ],
           auto_fixable: [
-            { code: "missing_clues_field", message: "segments[0]: 补全缺失字段 clues_in_segment" },
+            { code:"missing_clues_field", message:"segments[0]: bổ sung thiếu trường clues_in_segment" },
           ],
           warnings: [
-            { code: "validation_warning", message: "发现未识别的附加文件/目录: extra" },
+            { code:"cảnh báo xác thực", message:"Phát hiện tệp/thư mục không nhận diện: extra" },
           ],
         },
       });
@@ -551,12 +537,12 @@ describe("API", () => {
         mockResponse({
           ok: false,
           status: 409,
-          statusText: "Conflict",
+          statusText:"Conflict",
           jsonData: {
-            detail: "检测到项目编号冲突",
-            errors: ["项目编号 'demo' 已存在"],
+            detail:"Phát hiện trùng mã dự án",
+            errors: ["Mã dự án 'demo' đã tồn tại"],
             warnings: [],
-            conflict_project_name: "demo",
+            conflict_project_name:"demo",
             diagnostics: {
               blocking: [],
               auto_fixable: [],
@@ -568,11 +554,11 @@ describe("API", () => {
       vi.stubGlobal("fetch", fetchMock);
 
       await expect(
-        API.importProject(new File(["zip"], "demo.zip", { type: "application/zip" }))
+        API.importProject(new File(["zip"],"demo.zip", { type:"application/zip" }))
       ).rejects.toMatchObject({
-        message: "检测到项目编号冲突",
+        message:"Phát hiện trùng mã dự án",
         status: 409,
-        conflict_project_name: "demo",
+        conflict_project_name:"demo",
       });
     });
 
@@ -581,17 +567,17 @@ describe("API", () => {
         mockResponse({
           ok: false,
           status: 401,
-          statusText: "Unauthorized",
+          statusText:"Unauthorized",
         }),
       );
       vi.stubGlobal("fetch", fetchMock);
-      const clearTokenMock = vi.spyOn(await import("@/utils/auth"), "clearToken");
-      const location = { href: "/app/projects" };
+      const clearTokenMock = vi.spyOn(await import("@/utils/auth"),"clearToken");
+      const location = { href:"/app/projects" };
       vi.stubGlobal("location", location);
 
       await expect(
-        API.importProject(new File(["zip"], "demo.zip", { type: "application/zip" }))
-      ).rejects.toThrow("认证已过期，请重新登录");
+        API.importProject(new File(["zip"],"demo.zip", { type:"application/zip" }))
+      ).rejects.toThrow("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
 
       expect(clearTokenMock).toHaveBeenCalledTimes(1);
       expect(location.href).toBe("/login");
@@ -612,37 +598,34 @@ describe("API", () => {
       const onSnapshot = vi.fn();
       const onTask = vi.fn();
       const onError = vi.fn();
-      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      const consoleError = vi.spyOn(console,"error").mockImplementation(() => {});
 
       const source = API.openTaskStream({
-        projectName: "demo",
-        lastEventId: "42",
+        projectName:"demo",
+        lastEventId:"42",
         onSnapshot,
         onTask,
         onError,
       });
 
-      expect(instances[0].url).toBe(
-        "/api/v1/tasks/stream?project_name=demo&last_event_id=42",
+      expect(instances[0].url).toBe("/api/v1/tasks/stream?project_name=demo&last_event_id=42",
       );
 
       const es = instances[0];
-      es.emit(
-        "snapshot",
+      es.emit("snapshot",
         JSON.stringify({
           tasks: [makeTask()],
           stats: { queued: 1, running: 0, succeeded: 0, failed: 0, total: 1 },
         }),
       );
-      es.emit(
-        "task",
+      es.emit("task",
         JSON.stringify({
-          action: "updated",
-          task: makeTask({ status: "running" }),
+          action:"updated",
+          task: makeTask({ status:"running" }),
           stats: { queued: 0, running: 1, succeeded: 0, failed: 0, total: 1 },
         }),
       );
-      es.emit("snapshot", "{invalid json");
+      es.emit("snapshot","{invalid json");
 
       expect(onSnapshot).toHaveBeenCalledTimes(1);
       expect(onTask).toHaveBeenCalledTimes(1);
@@ -664,7 +647,7 @@ describe("API", () => {
       }
       vi.stubGlobal("EventSource", EventSourceMock as unknown as typeof EventSource);
 
-      API.openTaskStream({ projectName: "demo", lastEventId: "0" });
+      API.openTaskStream({ projectName:"demo", lastEventId:"0" });
       expect(instances[0].url).toBe("/api/v1/tasks/stream?project_name=demo");
     });
   });

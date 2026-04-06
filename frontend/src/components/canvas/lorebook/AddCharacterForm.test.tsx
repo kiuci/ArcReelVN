@@ -1,15 +1,15 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AddCharacterForm } from "./AddCharacterForm";
+import { fireEvent, render, screen, waitFor } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { AddCharacterForm } from"./AddCharacterForm";
 
 describe("AddCharacterForm", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    Object.defineProperty(globalThis.URL, "createObjectURL", {
+    Object.defineProperty(globalThis.URL,"createObjectURL", {
       writable: true,
-      value: vi.fn(() => "blob:add-character-ref"),
+      value: vi.fn(() =>"blob:add-character-ref"),
     });
-    Object.defineProperty(globalThis.URL, "revokeObjectURL", {
+    Object.defineProperty(globalThis.URL,"revokeObjectURL", {
       writable: true,
       value: vi.fn(),
     });
@@ -21,28 +21,28 @@ describe("AddCharacterForm", () => {
       <AddCharacterForm onSubmit={onSubmit} onCancel={vi.fn()} />,
     );
 
-    fireEvent.change(screen.getByPlaceholderText("角色名称"), {
-      target: { value: "Hero" },
+    fireEvent.change(screen.getByPlaceholderText("Tên nhân vật"), {
+      target: { value:"Hero" },
     });
     fireEvent.change(
-      screen.getByPlaceholderText("角色外貌、性格、背景等描述..."),
+      screen.getByPlaceholderText("Mô tả ngoại hình, tính cách, bối cảnh..."),
       {
-        target: { value: "hero desc" },
+        target: { value:"hero desc" },
       },
     );
-    fireEvent.change(screen.getByPlaceholderText("可选，例如：温柔但有威严"), {
-      target: { value: "warm" },
+    fireEvent.change(screen.getByPlaceholderText("Tuỳ chọn, ví dụ: dịu dàng nhưng uy nghi"), {
+      target: { value:"warm" },
     });
 
-    const file = new File(["ref"], "hero.png", { type: "image/png" });
+    const file = new File(["ref"],"hero.png", { type:"image/png" });
     const fileInput = container.querySelector("input[type='file']");
     expect(fileInput).not.toBeNull();
     fireEvent.change(fileInput as HTMLInputElement, { target: { files: [file] } });
 
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    fireEvent.click(screen.getByRole("button", { name:"Thêm" }));
 
     await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith("Hero", "hero desc", "warm", file);
+      expect(onSubmit).toHaveBeenCalledWith("Hero","hero desc","warm", file);
     });
   });
 });

@@ -1,11 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useAssistantSession } from "@/hooks/useAssistantSession";
-import { useAppStore } from "@/stores/app-store";
-import { useAssistantStore } from "@/stores/assistant-store";
-import { useProjectsStore } from "@/stores/projects-store";
-import { UI_LAYERS } from "@/utils/ui-layers";
-import { AgentCopilot } from "./AgentCopilot";
+import { fireEvent, render, screen } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { useAssistantSession } from"@/hooks/useAssistantSession";
+import { useAppStore } from"@/stores/app-store";
+import { useAssistantStore } from"@/stores/assistant-store";
+import { useProjectsStore } from"@/stores/projects-store";
+import { UI_LAYERS } from"@/utils/ui-layers";
+import { AgentCopilot } from"./AgentCopilot";
 
 vi.mock("@/hooks/useAssistantSession", () => ({
   useAssistantSession: vi.fn(),
@@ -29,15 +29,15 @@ const mockedUseAssistantSession = vi.mocked(useAssistantSession);
 
 function makePendingQuestion() {
   return {
-    question_id: "q-1",
+    question_id:"q-1",
     questions: [
       {
-        header: "输出",
-        question: "输出格式是什么？",
+        header:"Đầu ra",
+        question:"Định dạng đầu ra là gì?",
         multiSelect: false,
         options: [
-          { label: "摘要", description: "简洁输出" },
-          { label: "详细", description: "完整说明" },
+          { label:"Tóm tắt", description:"Ngắn gọn" },
+          { label:"Chi tiết", description:"Mô tả đầy đủ" },
         ],
       },
     ],
@@ -72,15 +72,15 @@ describe("AgentCopilot", () => {
   it("renders the pending-question wizard and disables normal sending", () => {
     useAssistantStore.setState({
       pendingQuestion: makePendingQuestion(),
-      skills: [{ name: "plan", description: "Plan", scope: "project", path: "/tmp/plan" }],
+      skills: [{ name:"plan", description:"Plan", scope:"project", path:"/tmp/plan" }],
     });
 
     render(<AgentCopilot />);
 
-    expect(screen.getByText("需要你的选择")).toBeInTheDocument();
-    expect(screen.getByLabelText("助手输入")).toBeDisabled();
-    expect(screen.getByLabelText("发送消息")).toBeDisabled();
-    expect(screen.getByPlaceholderText("请先回答上方问题")).toBeInTheDocument();
+    expect(screen.getByText("Cần bạn chọn")).toBeInTheDocument();
+    expect(screen.getByLabelText("Nhập cho trợ lý")).toBeDisabled();
+    expect(screen.getByLabelText("Gửi tin nhắn")).toBeDisabled();
+    expect(screen.getByPlaceholderText("Vui lòng trả lời câu hỏi phía trên")).toBeInTheDocument();
   });
 
   it("submits wizard answers through answerQuestion", () => {
@@ -90,11 +90,10 @@ describe("AgentCopilot", () => {
 
     render(<AgentCopilot />);
 
-    fireEvent.click(screen.getByLabelText("摘要"));
-    fireEvent.click(screen.getByRole("button", { name: "完成并提交" }));
+    fireEvent.click(screen.getByLabelText("Tóm tắt"));
+    fireEvent.click(screen.getByRole("button", { name:"Hoàn tất & gửi" }));
 
-    expect(answerQuestion).toHaveBeenCalledWith("q-1", {
-      "输出格式是什么？": "摘要",
+    expect(answerQuestion).toHaveBeenCalledWith("q-1", {"Định dạng đầu ra là gì?":"Tóm tắt",
     });
   });
 
@@ -102,22 +101,22 @@ describe("AgentCopilot", () => {
     useAssistantStore.setState({
       sessions: [
         {
-          id: "session-1",
-          project_name: "demo",
-          title: "当前会话",
-          status: "idle",
-          created_at: "2026-02-01T00:00:00Z",
-          updated_at: "2026-02-01T00:00:00Z",
+          id:"session-1",
+          project_name:"demo",
+          title:"Phiên hiện tại",
+          status:"idle",
+          created_at:"2026-02-01T00:00:00Z",
+          updated_at:"2026-02-01T00:00:00Z",
         },
       ],
-      currentSessionId: "session-1",
+      currentSessionId:"session-1",
     });
 
     const { container } = render(<AgentCopilot />);
 
     expect(container.firstElementChild).toHaveClass("isolate");
 
-    fireEvent.click(screen.getByTitle("切换会话"));
+    fireEvent.click(screen.getByTitle("Chuyển phiên"));
     expect(document.querySelector(`.${UI_LAYERS.assistantLocalPopover}`)).toBeTruthy();
   });
 });

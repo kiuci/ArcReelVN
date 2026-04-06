@@ -1,12 +1,12 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach } from"vitest";
 import {
   useAppStore,
   useAssistantStore,
   useProjectsStore,
   useTasksStore,
   useUsageStore,
-} from "@/stores";
-import type { TaskItem } from "@/types";
+} from"@/stores";
+import type { TaskItem } from"@/types";
 
 function resetAllStores(): void {
   useAppStore.setState(useAppStore.getInitialState(), true);
@@ -18,21 +18,21 @@ function resetAllStores(): void {
 
 function makeTask(overrides: Partial<TaskItem> = {}): TaskItem {
   return {
-    task_id: "task-1",
-    project_name: "demo",
-    task_type: "storyboard",
-    media_type: "image",
-    resource_id: "segment-1",
+    task_id:"task-1",
+    project_name:"demo",
+    task_type:"storyboard",
+    media_type:"image",
+    resource_id:"segment-1",
     script_file: null,
     payload: {},
-    status: "queued",
+    status:"queued",
     result: null,
     error_message: null,
-    source: "webui",
-    queued_at: "2026-02-01T00:00:00Z",
+    source:"webui",
+    queued_at:"2026-02-01T00:00:00Z",
     started_at: null,
     finished_at: null,
-    updated_at: "2026-02-01T00:00:00Z",
+    updated_at:"2026-02-01T00:00:00Z",
     ...overrides,
   };
 }
@@ -45,20 +45,20 @@ describe("stores", () => {
   it("updates app store state and counters", () => {
     const app = useAppStore.getState();
 
-    app.setFocusedContext({ type: "character", id: "hero" });
+    app.setFocusedContext({ type:"character", id:"hero" });
     expect(useAppStore.getState().focusedContext).toEqual({
-      type: "character",
-      id: "hero",
+      type:"character",
+      id:"hero",
     });
 
-    app.triggerScrollTo({ type: "segment", id: "S1", route: "/episodes/1", highlight: true });
+    app.triggerScrollTo({ type:"segment", id:"S1", route:"/episodes/1", highlight: true });
     expect(useAppStore.getState().scrollTarget).toEqual(
       expect.objectContaining({
-        type: "segment",
-        id: "S1",
-        route: "/episodes/1",
+        type:"segment",
+        id:"S1",
+        route:"/episodes/1",
         highlight: true,
-        highlight_style: "flash",
+        highlight_style:"flash",
       }),
     );
     const requestId = useAppStore.getState().scrollTarget?.request_id;
@@ -74,19 +74,19 @@ describe("stores", () => {
     expect(useAppStore.getState().toast?.tone).toBe("info");
     expect(useAppStore.getState().workspaceNotifications[0]).toEqual(
       expect.objectContaining({
-        text: "hello",
-        tone: "info",
+        text:"hello",
+        tone:"info",
       }),
     );
     app.clearToast();
     expect(useAppStore.getState().toast).toBeNull();
 
     app.pushWorkspaceNotification({
-      text: "AI 刚更新了角色「hero」，点击查看",
+      text:"AI vừa cập nhật nhân vật「hero」，bấm để xem",
       target: {
-        type: "character",
-        id: "hero",
-        route: "/characters",
+        type:"character",
+        id:"hero",
+        route:"/characters",
       },
     });
     const notification = useAppStore.getState().workspaceNotifications[0];
@@ -113,7 +113,7 @@ describe("stores", () => {
 
     expect(useAppStore.getState().entityRevisions).toEqual({});
     expect(app.getEntityRevision("segment:S1")).toBe(0);
-    app.invalidateEntities(["segment:S1", "character:hero", "segment:S1"]);
+    app.invalidateEntities(["segment:S1","character:hero","segment:S1"]);
     expect(app.getEntityRevision("segment:S1")).toBe(1);
     expect(app.getEntityRevision("character:hero")).toBe(1);
     app.invalidateAllEntities();
@@ -124,8 +124,8 @@ describe("stores", () => {
   it("upserts tasks by task_id and updates task stats", () => {
     const tasks = useTasksStore.getState();
     const first = makeTask();
-    const updated = makeTask({ status: "running", updated_at: "2026-02-01T00:01:00Z" });
-    const second = makeTask({ task_id: "task-2" });
+    const updated = makeTask({ status:"running", updated_at:"2026-02-01T00:01:00Z" });
+    const second = makeTask({ task_id:"task-2" });
 
     tasks.upsertTask(first);
     expect(useTasksStore.getState().tasks).toHaveLength(1);
@@ -149,16 +149,16 @@ describe("stores", () => {
   it("updates projects store fields", () => {
     const projects = useProjectsStore.getState();
 
-    projects.setProjects([{ name: "demo", title: "Demo", style: "Anime", thumbnail: null, status: {} }]);
+    projects.setProjects([{ name:"demo", title:"Demo", style:"Anime", thumbnail: null, status: {} }]);
     expect(useProjectsStore.getState().projects).toHaveLength(1);
 
     projects.setProjectsLoading(true);
     expect(useProjectsStore.getState().projectsLoading).toBe(true);
 
     projects.setCurrentProject("demo", {
-      title: "Demo",
-      content_mode: "narration",
-      style: "Anime",
+      title:"Demo",
+      content_mode:"narration",
+      style:"Anime",
       episodes: [],
       characters: {},
       clues: {},
@@ -181,18 +181,18 @@ describe("stores", () => {
 
     assistant.setSessions([
       {
-        id: "s1",
-        project_name: "demo",
-        title: "Session 1",
-        status: "idle",
-        created_at: "2026-02-01T00:00:00Z",
-        updated_at: "2026-02-01T00:00:00Z",
+        id:"s1",
+        project_name:"demo",
+        title:"Session 1",
+        status:"idle",
+        created_at:"2026-02-01T00:00:00Z",
+        updated_at:"2026-02-01T00:00:00Z",
       },
     ]);
     assistant.setCurrentSessionId("s1");
     assistant.setSessionsLoading(true);
-    assistant.setTurns([{ type: "user", content: [{ type: "text", text: "hi" }] }]);
-    assistant.setDraftTurn({ type: "assistant", content: [{ type: "text", text: "draft" }] });
+    assistant.setTurns([{ type:"user", content: [{ type:"text", text:"hi" }] }]);
+    assistant.setDraftTurn({ type:"assistant", content: [{ type:"text", text:"draft" }] });
     assistant.setMessagesLoading(true);
     assistant.setInput("hello");
     assistant.setSending(true);
@@ -201,11 +201,11 @@ describe("stores", () => {
     assistant.setSessionStatus("running");
     assistant.setSessionStatusDetail("busy");
     assistant.setPendingQuestion({
-      question_id: "q1",
-      questions: [{ question: "?", options: [{ label: "a", description: "b" }], multiSelect: false }],
+      question_id:"q1",
+      questions: [{ question:"?", options: [{ label:"a", description:"b" }], multiSelect: false }],
     });
     assistant.setAnsweringQuestion(true);
-    assistant.setSkills([{ name: "x", description: "y", scope: "project", path: "/tmp/x" }]);
+    assistant.setSkills([{ name:"x", description:"y", scope:"project", path:"/tmp/x" }]);
     assistant.setSkillsLoading(true);
     assistant.setCurrentProject("demo");
     assistant.setIsDraftSession(true);
@@ -222,14 +222,14 @@ describe("stores", () => {
   describe("ProjectsStore fingerprints", () => {
     it("should store and retrieve asset fingerprints", () => {
       const { updateAssetFingerprints, getAssetFingerprint } = useProjectsStore.getState();
-      updateAssetFingerprints({ "storyboards/scene_E1S01.png": 1710288000 });
+      updateAssetFingerprints({"storyboards/scene_E1S01.png": 1710288000 });
       expect(getAssetFingerprint("storyboards/scene_E1S01.png")).toBe(1710288000);
     });
 
     it("should merge fingerprints on update", () => {
       const { updateAssetFingerprints, getAssetFingerprint } = useProjectsStore.getState();
-      updateAssetFingerprints({ "a.png": 100 });
-      updateAssetFingerprints({ "b.png": 200 });
+      updateAssetFingerprints({"a.png": 100 });
+      updateAssetFingerprints({"b.png": 200 });
       expect(getAssetFingerprint("a.png")).toBe(100);
       expect(getAssetFingerprint("b.png")).toBe(200);
     });
@@ -239,7 +239,7 @@ describe("stores", () => {
     });
 
     it("should set fingerprints from project API response", () => {
-      useProjectsStore.getState().setCurrentProject("demo", {} as any, {}, { "storyboards/x.png": 999 });
+      useProjectsStore.getState().setCurrentProject("demo", {} as any, {}, {"storyboards/x.png": 999 });
       expect(useProjectsStore.getState().getAssetFingerprint("storyboards/x.png")).toBe(999);
     });
   });
@@ -247,8 +247,8 @@ describe("stores", () => {
   it("updates usage store filters, pagination and result payloads", () => {
     const usage = useUsageStore.getState();
 
-    usage.setProjects(["demo", "demo-2"]);
-    usage.setFilters({ project_name: "demo", media_type: "image", status: "ok" });
+    usage.setProjects(["demo","demo-2"]);
+    usage.setFilters({ project_name:"demo", media_type:"image", status:"ok" });
     usage.setStats({
       total_cost: 12.34,
       cost_by_currency: { USD: 12.34 },
@@ -261,21 +261,21 @@ describe("stores", () => {
     usage.setCalls(
       [
         {
-          id: "1",
-          project_name: "demo",
-          call_type: "image",
-          model: "model-x",
-          status: "succeeded",
+          id:"1",
+          project_name:"demo",
+          call_type:"image",
+          model:"model-x",
+          status:"succeeded",
           cost_amount: 0.5,
-          currency: "USD",
-          provider: "gemini",
-          output_path: "/tmp/out.png",
-          resolution: "1080x1920",
+          currency:"USD",
+          provider:"gemini",
+          output_path:"/tmp/out.png",
+          resolution:"1080x1920",
           duration_seconds: null,
           duration_ms: 1200,
           error_message: null,
-          started_at: "2026-02-01T00:00:00Z",
-          created_at: "2026-02-01T00:00:00Z",
+          started_at:"2026-02-01T00:00:00Z",
+          created_at:"2026-02-01T00:00:00Z",
           input_tokens: null,
           output_tokens: null,
         },
@@ -286,7 +286,7 @@ describe("stores", () => {
     usage.setLoading(true);
 
     const state = useUsageStore.getState();
-    expect(state.projects).toEqual(["demo", "demo-2"]);
+    expect(state.projects).toEqual(["demo","demo-2"]);
     expect(state.filters.project_name).toBe("demo");
     expect(state.stats?.total_cost).toBe(12.34);
     expect(state.calls).toHaveLength(1);

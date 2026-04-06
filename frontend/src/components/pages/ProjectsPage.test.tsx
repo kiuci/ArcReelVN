@@ -1,18 +1,18 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Router } from "wouter";
-import { memoryLocation } from "wouter/memory-location";
-import { API } from "@/api";
-import { useAppStore } from "@/stores/app-store";
-import { useProjectsStore } from "@/stores/projects-store";
-import { ProjectsPage } from "@/components/pages/ProjectsPage";
+import { fireEvent, render, screen, waitFor } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { Router } from"wouter";
+import { memoryLocation } from"wouter/memory-location";
+import { API } from"@/api";
+import { useAppStore } from"@/stores/app-store";
+import { useProjectsStore } from"@/stores/projects-store";
+import { ProjectsPage } from"@/components/pages/ProjectsPage";
 
 vi.mock("@/components/pages/CreateProjectModal", () => ({
   CreateProjectModal: () => <div data-testid="create-project-modal">Create Project Modal</div>,
 }));
 
 function renderPage() {
-  const location = memoryLocation({ path: "/app/projects", record: true });
+  const location = memoryLocation({ path:"/app/projects", record: true });
   return {
     ...render(
       <Router hook={location.hook}>
@@ -31,35 +31,35 @@ describe("ProjectsPage", () => {
   });
 
   it("shows loading state while projects are being fetched", () => {
-    vi.spyOn(API, "listProjects").mockImplementation(
+    vi.spyOn(API,"listProjects").mockImplementation(
       () => new Promise(() => {}),
     );
 
     renderPage();
-    expect(screen.getByText("加载项目列表...")).toBeInTheDocument();
+    expect(screen.getByText("Đang tải danh sách dự án...")).toBeInTheDocument();
   });
 
   it("shows empty state when no projects exist", async () => {
-    vi.spyOn(API, "listProjects").mockResolvedValue({ projects: [] });
+    vi.spyOn(API,"listProjects").mockResolvedValue({ projects: [] });
 
     renderPage();
 
-    expect(await screen.findByText("暂无项目")).toBeInTheDocument();
+    expect(await screen.findByText("Chưa có dự án")).toBeInTheDocument();
     expect(
-      screen.getByText("点击右上角「新建项目」或「导入 ZIP」开始创作"),
+      screen.getByText("Bấm góc phải trên để “Tạo dự án” hoặc “Nhập ZIP” để bắt đầu"),
     ).toBeInTheDocument();
   });
 
   it("renders project cards when data exists", async () => {
-    vi.spyOn(API, "listProjects").mockResolvedValue({
+    vi.spyOn(API,"listProjects").mockResolvedValue({
       projects: [
         {
-          name: "demo",
-          title: "Demo Project",
-          style: "Anime",
+          name:"demo",
+          title:"Demo Project",
+          style:"Anime",
           thumbnail: null,
           status: {
-            current_phase: "production",
+            current_phase:"production",
             phase_progress: 0.5,
             characters: { total: 2, completed: 2 },
             clues: { total: 2, completed: 1 },
@@ -72,17 +72,17 @@ describe("ProjectsPage", () => {
     renderPage();
 
     expect(await screen.findByText("Demo Project")).toBeInTheDocument();
-    expect(screen.getByText("Anime · 制作中")).toBeInTheDocument();
+    expect(screen.getByText("Anime · Sản xuất")).toBeInTheDocument();
     expect(screen.getByText("50%")).toBeInTheDocument();
   });
 
   it("opens create project modal after clicking new project button", async () => {
-    vi.spyOn(API, "listProjects").mockResolvedValue({ projects: [] });
+    vi.spyOn(API,"listProjects").mockResolvedValue({ projects: [] });
 
     renderPage();
-    await screen.findByText("暂无项目");
+    await screen.findByText("Chưa có dự án");
 
-    fireEvent.click(screen.getByRole("button", { name: "新建项目" }));
+    fireEvent.click(screen.getByRole("button", { name:"Tạo dự án" }));
 
     await waitFor(() => {
       expect(useProjectsStore.getState().showCreateModal).toBe(true);
@@ -91,17 +91,17 @@ describe("ProjectsPage", () => {
   });
 
   it("imports a zip project, refreshes the list, and navigates to the workspace", async () => {
-    vi.spyOn(API, "listProjects")
+    vi.spyOn(API,"listProjects")
       .mockResolvedValueOnce({ projects: [] })
       .mockResolvedValueOnce({
         projects: [
           {
-            name: "imported-demo",
-            title: "Imported Demo",
-            style: "Anime",
+            name:"imported-demo",
+            title:"Imported Demo",
+            style:"Anime",
             thumbnail: null,
             status: {
-              current_phase: "completed",
+              current_phase:"completed",
               phase_progress: 1,
               characters: { total: 1, completed: 1 },
               clues: { total: 1, completed: 1 },
@@ -110,44 +110,44 @@ describe("ProjectsPage", () => {
           },
         ],
       });
-    vi.spyOn(API, "importProject").mockResolvedValue({
+    vi.spyOn(API,"importProject").mockResolvedValue({
       success: true,
-      project_name: "imported-demo",
+      project_name:"imported-demo",
       project: {
-        title: "Imported Demo",
-        content_mode: "narration",
-        style: "Anime",
+        title:"Imported Demo",
+        content_mode:"narration",
+        style:"Anime",
         episodes: [],
         characters: {},
         clues: {},
       },
-      warnings: ["发现未识别的附加文件/目录: extras"],
-      conflict_resolution: "none",
+      warnings: ["Phát hiện tệp/thư mục không nhận diện: extras"],
+      conflict_resolution:"none",
       diagnostics: {
-        auto_fixed: [{ code: "missing_clues_field", message: "segments[0]: 补全缺失字段 clues_in_segment" }],
-        warnings: [{ code: "validation_warning", message: "发现未识别的附加文件/目录: extras" }],
+        auto_fixed: [{ code:"missing_clues_field", message:"segments[0]: bổ sung thiếu trường clues_in_segment" }],
+        warnings: [{ code:"cảnh báo xác thực", message:"Phát hiện tệp/thư mục không nhận diện: extras" }],
       },
     });
 
     const { container, location } = renderPage();
-    await screen.findByText("暂无项目");
+    await screen.findByText("Chưa có dự án");
 
     const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-    const file = new File(["zip"], "project.zip", { type: "application/zip" });
+    const file = new File(["zip"],"project.zip", { type:"application/zip" });
     fireEvent.change(fileInput, { target: { files: [file] } });
 
     await waitFor(() => {
-      expect(API.importProject).toHaveBeenCalledWith(file, "prompt");
+      expect(API.importProject).toHaveBeenCalledWith(file,"prompt");
     });
     await waitFor(() => {
       expect(location.history?.at(-1)).toBe("/app/projects/imported-demo");
     });
-    expect(useAppStore.getState().toast?.text).toContain("导入警告");
+    expect(useAppStore.getState().toast?.text).toContain("Cảnh báo khi nhập");
   });
 
   it("shows a structured toast when import fails", async () => {
-    vi.spyOn(API, "listProjects").mockResolvedValue({ projects: [] });
-    const error = new Error("导入包校验失败") as Error & {
+    vi.spyOn(API,"listProjects").mockResolvedValue({ projects: [] });
+    const error = new Error("Kiểm tra gói import thất bại") as Error & {
       detail?: string;
       errors?: string[];
       warnings?: string[];
@@ -157,52 +157,52 @@ describe("ProjectsPage", () => {
         warnings: { code: string; message: string }[];
       };
     };
-    error.detail = "导入包校验失败";
-    error.errors = ["缺少 project.json", "缺少 scripts/episode_1.json", "缺少角色图"];
-    error.warnings = ["发现未识别的附加文件/目录: extras"];
+    error.detail ="Kiểm tra gói import thất bại";
+    error.errors = ["Thiếu project.json","Thiếu scripts/episode_1.json","Thiếu ảnh nhân vật"];
+    error.warnings = ["Phát hiện tệp/thư mục không nhận diện: extras"];
     error.diagnostics = {
       blocking: [
-        { code: "validation_error", message: "缺少 project.json" },
-        { code: "validation_error", message: "缺少 scripts/episode_1.json" },
+        { code:"lỗi xác thực", message:"Thiếu project.json" },
+        { code:"lỗi xác thực", message:"Thiếu scripts/episode_1.json" },
       ],
       auto_fixable: [
-        { code: "missing_clues_field", message: "segments[0]: 补全缺失字段 clues_in_segment" },
+        { code:"missing_clues_field", message:"segments[0]: bổ sung thiếu trường clues_in_segment" },
       ],
       warnings: [
-        { code: "validation_warning", message: "发现未识别的附加文件/目录: extras" },
+        { code:"cảnh báo xác thực", message:"Phát hiện tệp/thư mục không nhận diện: extras" },
       ],
     };
-    vi.spyOn(API, "importProject").mockRejectedValue(error);
+    vi.spyOn(API,"importProject").mockRejectedValue(error);
 
     const { container } = renderPage();
-    await screen.findByText("暂无项目");
+    await screen.findByText("Chưa có dự án");
 
     const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(fileInput, {
-      target: { files: [new File(["zip"], "broken.zip", { type: "application/zip" })] },
+      target: { files: [new File(["zip"],"broken.zip", { type:"application/zip" })] },
     });
 
     await waitFor(() => {
-      expect(useAppStore.getState().toast?.text).toContain("导入包校验失败");
+      expect(useAppStore.getState().toast?.text).toContain("Kiểm tra gói import thất bại");
     });
-    expect(screen.getByText("导入诊断")).toBeInTheDocument();
-    expect(screen.getByText("缺少 project.json")).toBeInTheDocument();
-    expect(screen.getByText("缺少 scripts/episode_1.json")).toBeInTheDocument();
-    expect(screen.getByText("segments[0]: 补全缺失字段 clues_in_segment")).toBeInTheDocument();
+    expect(screen.getByText("Chẩn đoán nhập")).toBeInTheDocument();
+    expect(screen.getByText("Thiếu project.json")).toBeInTheDocument();
+    expect(screen.getByText("Thiếu scripts/episode_1.json")).toBeInTheDocument();
+    expect(screen.getByText("segments[0]: bổ sung thiếu trường clues_in_segment")).toBeInTheDocument();
   });
 
   it("opens a secondary confirmation when import hits a duplicate project id", async () => {
-    vi.spyOn(API, "listProjects")
+    vi.spyOn(API,"listProjects")
       .mockResolvedValueOnce({ projects: [] })
       .mockResolvedValueOnce({
         projects: [
           {
-            name: "demo",
-            title: "Demo",
-            style: "Anime",
+            name:"demo",
+            title:"Demo",
+            style:"Anime",
             thumbnail: null,
             status: {
-              current_phase: "completed",
+              current_phase:"completed",
               phase_progress: 1,
               characters: { total: 1, completed: 1 },
               clues: { total: 1, completed: 1 },
@@ -211,32 +211,32 @@ describe("ProjectsPage", () => {
           },
         ],
       });
-    const conflictError = new Error("检测到项目编号冲突") as Error & {
+    const conflictError = new Error("Trùng mã dự án") as Error & {
       status?: number;
       detail?: string;
       errors?: string[];
       conflict_project_name?: string;
     };
     conflictError.status = 409;
-    conflictError.detail = "检测到项目编号冲突";
-    conflictError.errors = ["项目编号 'demo' 已存在"];
-    conflictError.conflict_project_name = "demo";
+    conflictError.detail ="Trùng mã dự án";
+    conflictError.errors = ["Mã dự án 'demo' đã tồn tại"];
+    conflictError.conflict_project_name ="demo";
 
-    vi.spyOn(API, "importProject")
+    vi.spyOn(API,"importProject")
       .mockRejectedValueOnce(conflictError)
       .mockResolvedValueOnce({
         success: true,
-        project_name: "demo-renamed",
+        project_name:"demo-renamed",
         project: {
-          title: "Renamed Demo",
-          content_mode: "narration",
-          style: "Anime",
+          title:"Renamed Demo",
+          content_mode:"narration",
+          style:"Anime",
           episodes: [],
           characters: {},
           clues: {},
         },
         warnings: [],
-        conflict_resolution: "renamed",
+        conflict_resolution:"renamed",
         diagnostics: {
           auto_fixed: [],
           warnings: [],
@@ -244,20 +244,20 @@ describe("ProjectsPage", () => {
       });
 
     const { container, location } = renderPage();
-    await screen.findByText("暂无项目");
+    await screen.findByText("Chưa có dự án");
 
     const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-    const file = new File(["zip"], "project.zip", { type: "application/zip" });
+    const file = new File(["zip"],"project.zip", { type:"application/zip" });
     fireEvent.change(fileInput, { target: { files: [file] } });
 
-    expect(await screen.findByText("检测到项目编号重复")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "自动重命名导入" }));
+    expect(await screen.findByText("Trùng mã dự án")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name:"Tự động đổi tên khi nhập" }));
 
     await waitFor(() => {
-      expect(API.importProject).toHaveBeenNthCalledWith(1, file, "prompt");
+      expect(API.importProject).toHaveBeenNthCalledWith(1, file,"prompt");
     });
     await waitFor(() => {
-      expect(API.importProject).toHaveBeenNthCalledWith(2, file, "rename");
+      expect(API.importProject).toHaveBeenNthCalledWith(2, file,"rename");
     });
     await waitFor(() => {
       expect(location.history?.at(-1)).toBe("/app/projects/demo-renamed");

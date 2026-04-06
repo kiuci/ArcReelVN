@@ -1,14 +1,14 @@
-import { createRef } from "react";
-import { render, screen, fireEvent, act } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useAssistantStore } from "@/stores/assistant-store";
-import { SlashCommandMenu } from "./SlashCommandMenu";
-import type { SlashCommandMenuHandle } from "./SlashCommandMenu";
+import { createRef } from"react";
+import { render, screen, fireEvent, act } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { useAssistantStore } from"@/stores/assistant-store";
+import { SlashCommandMenu } from"./SlashCommandMenu";
+import type { SlashCommandMenuHandle } from"./SlashCommandMenu";
 
 const SKILLS = [
-  { name: "manga-workflow", description: "完整工作流", scope: "project" as const, path: "/tmp/a" },
-  { name: "generate-script", description: "用 Gemini 生成 JSON 剧本", scope: "project" as const, path: "/tmp/b" },
-  { name: "generate-video", description: "用 Veo 生成视频片段", scope: "project" as const, path: "/tmp/c" },
+  { name:"manga-workflow", description:"Workflow đầy đủ", scope:"project" as const, path:"/tmp/a" },
+  { name:"generate-script", description:"Dùng Gemini tạo JSON kịch bản", scope:"project" as const, path:"/tmp/b" },
+  { name:"generate-video", description:"Dùng Veo tạo video", scope:"project" as const, path:"/tmp/c" },
 ];
 
 describe("SlashCommandMenu", () => {
@@ -33,7 +33,7 @@ describe("SlashCommandMenu", () => {
   });
 
   it("filters skills by Chinese label", () => {
-    render(<SlashCommandMenu filter="剧本" onSelect={onSelect} />);
+    render(<SlashCommandMenu filter="Kịch bản" onSelect={onSelect} />);
     expect(screen.getByText(/generate-script/)).toBeInTheDocument();
     expect(screen.queryByText(/manga-workflow/)).not.toBeInTheDocument();
   });
@@ -51,9 +51,9 @@ describe("SlashCommandMenu", () => {
 
   it("displays Chinese labels for known skills", () => {
     render(<SlashCommandMenu filter="" onSelect={onSelect} />);
-    expect(screen.getByText("视频工作流")).toBeInTheDocument();
-    expect(screen.getByText("生成剧本")).toBeInTheDocument();
-    expect(screen.getByText("生成视频")).toBeInTheDocument();
+    expect(screen.getByText("Workflow video")).toBeInTheDocument();
+    expect(screen.getByText("Tạo kịch bản")).toBeInTheDocument();
+    expect(screen.getByText("Tạo video")).toBeInTheDocument();
   });
 
   it("shows distinct icons per skill", () => {
@@ -71,13 +71,13 @@ describe("SlashCommandMenu", () => {
 
       // Initially first item is active
       const firstOption = screen.getByText(/manga-workflow/).closest("button")!;
-      expect(firstOption).toHaveAttribute("aria-selected", "true");
+      expect(firstOption).toHaveAttribute("aria-selected","true");
 
       // Arrow down → second item
       act(() => { ref.current!.handleKeyDown("ArrowDown"); });
       const secondOption = screen.getByText(/generate-script/).closest("button")!;
-      expect(secondOption).toHaveAttribute("aria-selected", "true");
-      expect(firstOption).toHaveAttribute("aria-selected", "false");
+      expect(secondOption).toHaveAttribute("aria-selected","true");
+      expect(firstOption).toHaveAttribute("aria-selected","false");
 
       // Enter → select second item
       act(() => { ref.current!.handleKeyDown("Enter"); });
@@ -91,7 +91,7 @@ describe("SlashCommandMenu", () => {
       // ArrowUp from first → wraps to last
       act(() => { ref.current!.handleKeyDown("ArrowUp"); });
       const lastOption = screen.getByText(/generate-video/).closest("button")!;
-      expect(lastOption).toHaveAttribute("aria-selected", "true");
+      expect(lastOption).toHaveAttribute("aria-selected","true");
     });
 
     it("exposes activeDescendantId", () => {

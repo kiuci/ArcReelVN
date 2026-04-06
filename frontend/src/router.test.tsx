@@ -1,12 +1,12 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Router } from "wouter";
-import { memoryLocation } from "wouter/memory-location";
-import { API } from "@/api";
-import { useAssistantStore } from "@/stores/assistant-store";
-import { useAuthStore } from "@/stores/auth-store";
-import { useProjectsStore } from "@/stores/projects-store";
-import { AppRoutes } from "@/router";
+import { render, screen, waitFor } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { Router } from"wouter";
+import { memoryLocation } from"wouter/memory-location";
+import { API } from"@/api";
+import { useAssistantStore } from"@/stores/assistant-store";
+import { useAuthStore } from"@/stores/auth-store";
+import { useProjectsStore } from"@/stores/projects-store";
+import { AppRoutes } from"@/router";
 
 vi.mock("@/components/layout", () => ({
   StudioLayout: ({ children }: { children: React.ReactNode }) => (
@@ -56,15 +56,15 @@ describe("AppRoutes", () => {
   it("renders 404 for unknown routes", () => {
     renderAt("/not-found");
     expect(screen.getByText("404")).toBeInTheDocument();
-    expect(screen.getByText("页面未找到")).toBeInTheDocument();
+    expect(screen.getByText("Không tìm thấy trang")).toBeInTheDocument();
   });
 
   it("loads project workspace and resets assistant state", async () => {
-    vi.spyOn(API, "getProject").mockResolvedValue({
+    vi.spyOn(API,"getProject").mockResolvedValue({
       project: {
-        title: "Demo Project",
-        content_mode: "narration",
-        style: "Anime",
+        title:"Demo Project",
+        content_mode:"narration",
+        style:"Anime",
         episodes: [],
         characters: {},
         clues: {},
@@ -75,18 +75,18 @@ describe("AppRoutes", () => {
     useAssistantStore.setState({
       sessions: [
         {
-          id: "session-1",
-          project_name: "old",
-          title: "Old",
-          status: "idle",
-          created_at: "2026-01-01T00:00:00Z",
-          updated_at: "2026-01-01T00:00:00Z",
+          id:"session-1",
+          project_name:"old",
+          title:"Old",
+          status:"idle",
+          created_at:"2026-01-01T00:00:00Z",
+          updated_at:"2026-01-01T00:00:00Z",
         },
       ],
-      currentSessionId: "session-1",
-      turns: [{ type: "user", content: [{ type: "text", text: "hello" }] }],
-      draftTurn: { type: "assistant", content: [{ type: "text", text: "draft" }] },
-      sessionStatus: "running",
+      currentSessionId:"session-1",
+      turns: [{ type:"user", content: [{ type:"text", text:"hello" }] }],
+      draftTurn: { type:"assistant", content: [{ type:"text", text:"draft" }] },
+      sessionStatus:"running",
       isDraftSession: true,
     });
 
@@ -119,7 +119,7 @@ describe("AppRoutes", () => {
   });
 
   it("keeps project name when loading project details fails", async () => {
-    vi.spyOn(API, "getProject").mockRejectedValue(new Error("network"));
+    vi.spyOn(API,"getProject").mockRejectedValue(new Error("network"));
 
     renderAt("/app/projects/fail-demo");
 

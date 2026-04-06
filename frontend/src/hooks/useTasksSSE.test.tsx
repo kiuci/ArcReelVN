@@ -1,27 +1,27 @@
-import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { API } from "@/api";
-import { useTasksSSE } from "@/hooks/useTasksSSE";
-import { useTasksStore } from "@/stores/tasks-store";
-import type { TaskItem } from "@/types";
+import { act, renderHook } from"@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from"vitest";
+import { API } from"@/api";
+import { useTasksSSE } from"@/hooks/useTasksSSE";
+import { useTasksStore } from"@/stores/tasks-store";
+import type { TaskItem } from"@/types";
 
 function makeTask(overrides: Partial<TaskItem> = {}): TaskItem {
   return {
-    task_id: "task-1",
-    project_name: "demo",
-    task_type: "storyboard",
-    media_type: "image",
-    resource_id: "segment-1",
+    task_id:"task-1",
+    project_name:"demo",
+    task_type:"storyboard",
+    media_type:"image",
+    resource_id:"segment-1",
     script_file: null,
     payload: {},
-    status: "queued",
+    status:"queued",
     result: null,
     error_message: null,
-    source: "webui",
-    queued_at: "2026-02-01T00:00:00Z",
+    source:"webui",
+    queued_at:"2026-02-01T00:00:00Z",
     started_at: null,
     finished_at: null,
-    updated_at: "2026-02-01T00:00:00Z",
+    updated_at:"2026-02-01T00:00:00Z",
     ...overrides,
   };
 }
@@ -38,13 +38,13 @@ describe("useTasksSSE (polling)", () => {
 
   it("polls on mount, updates store, and cleans up on unmount", async () => {
     const stats = { queued: 1, running: 0, succeeded: 0, failed: 0, total: 1 };
-    const listSpy = vi.spyOn(API, "listTasks").mockResolvedValue({
+    const listSpy = vi.spyOn(API,"listTasks").mockResolvedValue({
       items: [makeTask()],
       total: 1,
       page: 1,
       page_size: 200,
     });
-    const statsSpy = vi.spyOn(API, "getTaskStats").mockResolvedValue(
+    const statsSpy = vi.spyOn(API,"getTaskStats").mockResolvedValue(
       { stats } as any,
     );
 
@@ -70,8 +70,8 @@ describe("useTasksSSE (polling)", () => {
   });
 
   it("sets connected=false on fetch error and retries on next interval", async () => {
-    const listSpy = vi.spyOn(API, "listTasks").mockRejectedValueOnce(new Error("network"));
-    vi.spyOn(API, "getTaskStats").mockRejectedValueOnce(new Error("network"));
+    const listSpy = vi.spyOn(API,"listTasks").mockRejectedValueOnce(new Error("network"));
+    vi.spyOn(API,"getTaskStats").mockRejectedValueOnce(new Error("network"));
 
     renderHook(() => useTasksSSE("demo"));
 
@@ -83,7 +83,7 @@ describe("useTasksSSE (polling)", () => {
 
     // Recover on next poll
     listSpy.mockResolvedValueOnce({ items: [], total: 0, page: 1, page_size: 200 });
-    vi.spyOn(API, "getTaskStats").mockResolvedValueOnce({ stats: { queued: 0, running: 0, succeeded: 0, failed: 0, total: 0 } } as any);
+    vi.spyOn(API,"getTaskStats").mockResolvedValueOnce({ stats: { queued: 0, running: 0, succeeded: 0, failed: 0, total: 0 } } as any);
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3000);
@@ -93,15 +93,15 @@ describe("useTasksSSE (polling)", () => {
   });
 
   it("correctly maps REST 'items' field to store tasks", async () => {
-    const task1 = makeTask({ task_id: "t1", status: "queued" });
-    const task2 = makeTask({ task_id: "t2", status: "running" });
-    vi.spyOn(API, "listTasks").mockResolvedValue({
+    const task1 = makeTask({ task_id:"t1", status:"queued" });
+    const task2 = makeTask({ task_id:"t2", status:"running" });
+    vi.spyOn(API,"listTasks").mockResolvedValue({
       items: [task1, task2],
       total: 2,
       page: 1,
       page_size: 200,
     });
-    vi.spyOn(API, "getTaskStats").mockResolvedValue({
+    vi.spyOn(API,"getTaskStats").mockResolvedValue({
       stats: { queued: 1, running: 1, succeeded: 0, failed: 0, total: 2 },
     } as any);
 
@@ -117,14 +117,14 @@ describe("useTasksSSE (polling)", () => {
   });
 
   it("unwraps nested stats from { stats: {...} } envelope", async () => {
-    vi.spyOn(API, "listTasks").mockResolvedValue({
+    vi.spyOn(API,"listTasks").mockResolvedValue({
       items: [],
       total: 0,
       page: 1,
       page_size: 200,
     });
     // Backend returns { stats: { ... } } wrapper
-    vi.spyOn(API, "getTaskStats").mockResolvedValue({
+    vi.spyOn(API,"getTaskStats").mockResolvedValue({
       stats: { queued: 3, running: 2, succeeded: 10, failed: 1, total: 16 },
     } as any);
 

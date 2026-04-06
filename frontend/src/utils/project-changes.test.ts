@@ -1,17 +1,17 @@
-import { describe, expect, it } from "vitest";
-import type { ProjectChange } from "@/types";
+import { describe, expect, it } from"vitest";
+import type { ProjectChange } from"@/types";
 import {
   formatGroupedDeferredText,
   formatGroupedNotificationText,
   groupChangesByType,
-} from "./project-changes";
+} from"./project-changes";
 
 function makeChange(overrides: Partial<ProjectChange> = {}): ProjectChange {
   return {
-    entity_type: "character",
-    action: "created",
-    entity_id: "张三",
-    label: "角色「张三」",
+    entity_type:"character",
+    action:"created",
+    entity_id:"Zhang San",
+    label:"Nhân vật「Zhang San」",
     important: true,
     focus: null,
     ...overrides,
@@ -21,25 +21,25 @@ function makeChange(overrides: Partial<ProjectChange> = {}): ProjectChange {
 describe("project-changes utils", () => {
   it("groups changes by entity_type and action", () => {
     const groups = groupChangesByType([
-      makeChange({ entity_id: "张三", label: "角色「张三」" }),
-      makeChange({ entity_id: "李四", label: "角色「李四」" }),
+      makeChange({ entity_id:"Zhang San", label:"Nhân vật「Zhang San」" }),
+      makeChange({ entity_id:"Li Si", label:"Nhân vật「Li Si」" }),
       makeChange({
-        entity_type: "clue",
-        entity_id: "玉佩",
-        label: "线索「玉佩」",
+        entity_type:"clue",
+        entity_id:"Ngoc Boi",
+        label:"Manh mối「Ngoc Boi」",
       }),
       makeChange({
-        entity_type: "character",
-        action: "updated",
-        entity_id: "王五",
-        label: "角色「王五」",
+        entity_type:"character",
+        action:"updated",
+        entity_id:"Wang Wu",
+        label:"Nhân vật「Wang Wu」",
       }),
     ]);
 
     expect(groups).toHaveLength(3);
     expect(groups[0]).toMatchObject({
-      key: "character:created",
-      changes: [expect.objectContaining({ entity_id: "张三" }), expect.objectContaining({ entity_id: "李四" })],
+      key:"character:created",
+      changes: [expect.objectContaining({ entity_id:"Zhang San" }), expect.objectContaining({ entity_id:"Li Si" })],
     });
     expect(groups[1].key).toBe("clue:created");
     expect(groups[2].key).toBe("character:updated");
@@ -47,24 +47,22 @@ describe("project-changes utils", () => {
 
   it("formats grouped notification text and truncates long lists", () => {
     const [singleGroup] = groupChangesByType([
-      makeChange({ entity_id: "张三", label: "角色「张三」" }),
+      makeChange({ entity_id:"Zhang San", label:"Nhân vật「Zhang San」" }),
     ]);
-    expect(formatGroupedNotificationText(singleGroup)).toBe("角色「张三」已创建");
+    expect(formatGroupedNotificationText(singleGroup)).toBe("Nhân vật「Zhang San」 đã được tạo");
 
     const [grouped] = groupChangesByType([
-      makeChange({ entity_id: "张三", label: "角色「张三」" }),
-      makeChange({ entity_id: "李四", label: "角色「李四」" }),
-      makeChange({ entity_id: "王五", label: "角色「王五」" }),
-      makeChange({ entity_id: "赵六", label: "角色「赵六」" }),
-      makeChange({ entity_id: "钱七", label: "角色「钱七」" }),
-      makeChange({ entity_id: "孙八", label: "角色「孙八」" }),
+      makeChange({ entity_id:"Zhang San", label:"Nhân vật「Zhang San」" }),
+      makeChange({ entity_id:"Li Si", label:"Nhân vật「Li Si」" }),
+      makeChange({ entity_id:"Wang Wu", label:"Nhân vật「Wang Wu」" }),
+      makeChange({ entity_id:"Zhao Liu", label:"Nhân vật「Zhao Liu」" }),
+      makeChange({ entity_id:"Qian Qi", label:"Nhân vật「Qian Qi」" }),
+      makeChange({ entity_id:"Sun Ba", label:"Nhân vật「Sun Ba」" }),
     ]);
 
-    expect(formatGroupedNotificationText(grouped)).toBe(
-      "新增了 6 个角色：张三、李四、王五、赵六、钱七…等",
+    expect(formatGroupedNotificationText(grouped)).toBe("Đã thêm 6 Nhân vật: Zhang San, Li Si, Wang Wu, Zhao Liu, Qian Qi…v.v",
     );
-    expect(formatGroupedDeferredText(grouped)).toBe(
-      "AI 刚新增了 6 个角色：张三、李四、王五、赵六、钱七…等，点击查看",
+    expect(formatGroupedDeferredText(grouped)).toBe("AI vừa thêm 6 Nhân vật: Zhang San, Li Si, Wang Wu, Zhao Liu, Qian Qi…v.v, bấm để xem",
     );
   });
 });

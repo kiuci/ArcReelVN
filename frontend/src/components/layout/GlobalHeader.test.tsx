@@ -1,14 +1,14 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Router } from "wouter";
-import { memoryLocation } from "wouter/memory-location";
-import { GlobalHeader } from "@/components/layout/GlobalHeader";
-import { API } from "@/api";
-import { useAppStore } from "@/stores/app-store";
-import { useAssistantStore } from "@/stores/assistant-store";
-import { useProjectsStore } from "@/stores/projects-store";
-import { useTasksStore } from "@/stores/tasks-store";
-import { useUsageStore } from "@/stores/usage-store";
+import { render, screen, waitFor } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { Router } from"wouter";
+import { memoryLocation } from"wouter/memory-location";
+import { GlobalHeader } from"@/components/layout/GlobalHeader";
+import { API } from"@/api";
+import { useAppStore } from"@/stores/app-store";
+import { useAssistantStore } from"@/stores/assistant-store";
+import { useProjectsStore } from"@/stores/projects-store";
+import { useTasksStore } from"@/stores/tasks-store";
+import { useUsageStore } from"@/stores/usage-store";
 
 vi.mock("@/components/task-hud/TaskHud", () => ({
   TaskHud: () => <div data-testid="task-hud" />,
@@ -30,7 +30,7 @@ vi.mock("./ExportScopeDialog", () => ({
   }: {
     open: boolean;
     onClose: () => void;
-    onSelect: (scope: "current" | "full") => void;
+    onSelect: (scope:"current" |"full") => void;
     anchorRef: React.RefObject<HTMLElement | null>;
     episodes?: unknown[];
     onJianyingExport?: (episode: number, draftPath: string, jianyingVersion: string) => void;
@@ -39,17 +39,17 @@ vi.mock("./ExportScopeDialog", () => ({
     open ? (
       <div data-testid="export-scope-dialog">
         <button data-testid="scope-current" onClick={() => onSelect("current")}>
-          仅当前版本
+          Chỉ phiên bản hiện tại
         </button>
         <button data-testid="scope-full" onClick={() => onSelect("full")}>
-          全部数据
+          Toàn bộ dữ liệu
         </button>
       </div>
     ) : null,
 }));
 
 function renderHeader() {
-  const { hook } = memoryLocation({ path: "/characters" });
+  const { hook } = memoryLocation({ path:"/characters" });
   return render(
     <Router hook={hook}>
       <GlobalHeader />
@@ -68,7 +68,7 @@ describe("GlobalHeader", () => {
   });
 
   it("prefers the project title over the internal project name", async () => {
-    vi.spyOn(API, "getUsageStats").mockResolvedValue({
+    vi.spyOn(API,"getUsageStats").mockResolvedValue({
       total_cost: 0,
       image_count: 0,
       video_count: 0,
@@ -77,11 +77,11 @@ describe("GlobalHeader", () => {
     });
 
     useProjectsStore.setState({
-      currentProjectName: "halou-92d19a04",
+      currentProjectName:"halou-92d19a04",
       currentProjectData: {
-        title: "哈喽项目",
-        content_mode: "narration",
-        style: "Anime",
+        title:"Dự án chào",
+        content_mode:"narration",
+        style:"Anime",
         episodes: [],
         characters: {},
         clues: {},
@@ -90,18 +90,18 @@ describe("GlobalHeader", () => {
 
     renderHeader();
 
-    expect(screen.getByText("哈喽项目")).toBeInTheDocument();
+    expect(screen.getByText("Dự án chào")).toBeInTheDocument();
     expect(screen.queryByText("halou-92d19a04")).not.toBeInTheDocument();
 
     await waitFor(() => {
       expect(API.getUsageStats).toHaveBeenCalledWith({
-        projectName: "halou-92d19a04",
+        projectName:"halou-92d19a04",
       });
     });
   });
 
   it("shows unread notification count and opens the drawer", async () => {
-    vi.spyOn(API, "getUsageStats").mockResolvedValue({
+    vi.spyOn(API,"getUsageStats").mockResolvedValue({
       total_cost: 0,
       image_count: 0,
       video_count: 0,
@@ -110,46 +110,46 @@ describe("GlobalHeader", () => {
     });
 
     useAppStore.getState().pushWorkspaceNotification({
-      text: "AI 刚更新了线索「玉佩」，点击查看",
+      text: "AI vừa cập nhật Manh mối \"Ngoc Boi\", bấm để xem",
       target: {
-        type: "clue",
-        id: "玉佩",
-        route: "/clues",
+        type:"clue",
+        id:"Ngoc Boi",
+        route:"/clues",
       },
     });
 
     renderHeader();
 
-    expect(screen.getByTitle("会话通知: 1 条")).toBeInTheDocument();
-    screen.getByRole("button", { name: "打开通知中心" }).click();
+    expect(screen.getByTitle("Thông báo: 1")).toBeInTheDocument();
+    screen.getByRole("button", { name:"Mở trung tâm thông báo" }).click();
     expect(await screen.findByTestId("notifications-drawer")).toBeInTheDocument();
   });
 
   it("exports the current project zip via browser-native download", async () => {
-    vi.spyOn(API, "getUsageStats").mockResolvedValue({
+    vi.spyOn(API,"getUsageStats").mockResolvedValue({
       total_cost: 0,
       image_count: 0,
       video_count: 0,
       failed_count: 0,
       total_count: 0,
     });
-    vi.spyOn(API, "requestExportToken").mockResolvedValue({
-      download_token: "test-download-token",
+    vi.spyOn(API,"requestExportToken").mockResolvedValue({
+      download_token:"test-download-token",
       expires_in: 300,
       diagnostics: {
         blocking: [],
-        auto_fixed: [{ code: "current_asset_restored_from_version", message: "修复视频引用" }],
+        auto_fixed: [{ code:"current_asset_restored_from_version", message:"Sửa tham chiếu video" }],
         warnings: [],
       },
     });
-    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype,"click").mockImplementation(() => {});
 
     useProjectsStore.setState({
-      currentProjectName: "demo",
+      currentProjectName:"demo",
       currentProjectData: {
-        title: "导出项目",
-        content_mode: "narration",
-        style: "Anime",
+        title:"Xuất dự án",
+        content_mode:"narration",
+        style:"Anime",
         episodes: [],
         characters: {},
         clues: {},
@@ -158,35 +158,35 @@ describe("GlobalHeader", () => {
 
     renderHeader();
     // Click export button to open dialog
-    screen.getByRole("button", { name: "导出当前项目 ZIP" }).click();
+    screen.getByRole("button", { name:"Xuất ZIP dự án hiện tại" }).click();
 
-    // Wait for dialog to appear then click "仅当前版本"
+    // Wait for dialog to appear then click"Chỉ phiên bản hiện tại"
     const scopeBtn = await screen.findByTestId("scope-current");
     scopeBtn.click();
 
     await waitFor(() => {
-      expect(API.requestExportToken).toHaveBeenCalledWith("demo", "current");
+      expect(API.requestExportToken).toHaveBeenCalledWith("demo","current");
     });
     expect(anchorClick).toHaveBeenCalled();
-    expect(useAppStore.getState().toast?.text).toContain("包含 1 条诊断");
+    expect(useAppStore.getState().toast?.text).toContain("ZIP dự án đã bắt đầu tải, gói xuất có 1 chẩn đoán");
   });
 
   it("shows an error toast when exporting fails", async () => {
-    vi.spyOn(API, "getUsageStats").mockResolvedValue({
+    vi.spyOn(API,"getUsageStats").mockResolvedValue({
       total_cost: 0,
       image_count: 0,
       video_count: 0,
       failed_count: 0,
       total_count: 0,
     });
-    vi.spyOn(API, "requestExportToken").mockRejectedValue(new Error("network"));
+    vi.spyOn(API,"requestExportToken").mockRejectedValue(new Error("network"));
 
     useProjectsStore.setState({
-      currentProjectName: "demo",
+      currentProjectName:"demo",
       currentProjectData: {
-        title: "导出项目",
-        content_mode: "narration",
-        style: "Anime",
+        title:"Xuất dự án",
+        content_mode:"narration",
+        style:"Anime",
         episodes: [],
         characters: {},
         clues: {},
@@ -194,13 +194,13 @@ describe("GlobalHeader", () => {
     });
 
     renderHeader();
-    screen.getByRole("button", { name: "导出当前项目 ZIP" }).click();
+    screen.getByRole("button", { name:"Xuất ZIP dự án hiện tại" }).click();
 
     const scopeBtn = await screen.findByTestId("scope-full");
     scopeBtn.click();
 
     await waitFor(() => {
-      expect(useAppStore.getState().toast?.text).toContain("导出失败");
+      expect(useAppStore.getState().toast?.text).toContain("Xuất thất bại");
     });
   });
 });

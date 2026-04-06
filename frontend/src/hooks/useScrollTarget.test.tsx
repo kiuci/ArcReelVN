@@ -1,7 +1,7 @@
-import { act, render, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useScrollTarget } from "@/hooks/useScrollTarget";
-import { useAppStore } from "@/stores/app-store";
+import { act, render, waitFor } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { useScrollTarget } from"@/hooks/useScrollTarget";
+import { useAppStore } from"@/stores/app-store";
 
 function ScrollTargetHarness({ type }: { type: string }) {
   useScrollTarget(type);
@@ -11,14 +11,14 @@ function ScrollTargetHarness({ type }: { type: string }) {
 describe("useScrollTarget", () => {
   beforeEach(() => {
     useAppStore.setState(useAppStore.getInitialState(), true);
-    document.body.innerHTML = "";
+    document.body.innerHTML ="";
   });
 
   it("scrolls to the matching element and clears scroll target", async () => {
     const el = document.createElement("div");
-    el.id = "segment-S1";
+    el.id ="segment-S1";
     const scrollSpy = vi.fn();
-    Object.defineProperty(el, "scrollIntoView", {
+    Object.defineProperty(el,"scrollIntoView", {
       value: scrollSpy,
       writable: true,
       configurable: true,
@@ -28,11 +28,11 @@ describe("useScrollTarget", () => {
     render(<ScrollTargetHarness type="segment" />);
 
     act(() => {
-      useAppStore.getState().triggerScrollTo({ type: "segment", id: "S1", route: "/episodes/1" });
+      useAppStore.getState().triggerScrollTo({ type:"segment", id:"S1", route:"/episodes/1" });
     });
 
     await waitFor(() => {
-      expect(scrollSpy).toHaveBeenCalledWith({ behavior: "smooth", block: "center" });
+      expect(scrollSpy).toHaveBeenCalledWith({ behavior:"smooth", block:"center" });
     });
     expect(useAppStore.getState().scrollTarget).toBeNull();
   });
@@ -41,8 +41,8 @@ describe("useScrollTarget", () => {
     vi.useFakeTimers();
 
     const el = document.createElement("div");
-    el.id = "character-hero";
-    Object.defineProperty(el, "scrollIntoView", {
+    el.id ="character-hero";
+    Object.defineProperty(el,"scrollIntoView", {
       value: vi.fn(),
       writable: true,
       configurable: true,
@@ -52,9 +52,9 @@ describe("useScrollTarget", () => {
     render(<ScrollTargetHarness type="character" />);
     act(() => {
       useAppStore.getState().triggerScrollTo({
-        type: "character",
-        id: "hero",
-        route: "/characters",
+        type:"character",
+        id:"hero",
+        route:"/characters",
         highlight: true,
       });
     });
@@ -75,7 +75,7 @@ describe("useScrollTarget", () => {
     render(<ScrollTargetHarness type="clue" />);
 
     act(() => {
-      useAppStore.getState().triggerScrollTo({ type: "clue", id: "missing", route: "/clues" });
+      useAppStore.getState().triggerScrollTo({ type:"clue", id:"missing", route:"/clues" });
     });
 
     await act(async () => {

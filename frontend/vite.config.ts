@@ -22,5 +22,20 @@ export default defineConfig({
     build: {
         outDir: "dist",
         emptyOutDir: true,
+        chunkSizeWarningLimit: 800,
+        rollupOptions: {
+            output: {
+                manualChunks(id: string) {
+                    if (id.includes("node_modules")) {
+                        if (id.includes("react")) return "vendor-react";
+                        if (id.includes("framer-motion")) return "vendor-motion";
+                        if (id.includes("lucide-react") || id.includes("@lobehub/icons")) return "vendor-icons";
+                        if (id.includes("@dnd-kit")) return "vendor-dnd";
+                        if (id.includes("streamdown")) return "vendor-markdown";
+                        return "vendor";
+                    }
+                },
+            },
+        },
     },
 });

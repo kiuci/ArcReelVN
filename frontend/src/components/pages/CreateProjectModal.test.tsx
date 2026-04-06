@@ -1,14 +1,14 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Router } from "wouter";
-import { memoryLocation } from "wouter/memory-location";
-import { API } from "@/api";
-import { CreateProjectModal } from "@/components/pages/CreateProjectModal";
-import { useAppStore } from "@/stores/app-store";
-import { useProjectsStore } from "@/stores/projects-store";
+import { fireEvent, render, screen, waitFor } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { Router } from"wouter";
+import { memoryLocation } from"wouter/memory-location";
+import { API } from"@/api";
+import { CreateProjectModal } from"@/components/pages/CreateProjectModal";
+import { useAppStore } from"@/stores/app-store";
+import { useProjectsStore } from"@/stores/projects-store";
 
 function renderModal() {
-  const location = memoryLocation({ path: "/app/projects" });
+  const location = memoryLocation({ path:"/app/projects" });
   return render(
     <Router hook={location.hook}>
       <CreateProjectModal />
@@ -25,13 +25,13 @@ describe("CreateProjectModal", () => {
   });
 
   it("submits only the project title and uses backend-generated name", async () => {
-    vi.spyOn(API, "createProject").mockResolvedValue({
+    vi.spyOn(API,"createProject").mockResolvedValue({
       success: true,
-      name: "project-aa11bb22",
+      name:"project-aa11bb22",
       project: {
-        title: "演示项目",
-        content_mode: "narration",
-        style: "Photographic",
+        title:"Dự án demo",
+        content_mode:"narration",
+        style:"Photographic",
         episodes: [],
         characters: {},
         clues: {},
@@ -40,29 +40,29 @@ describe("CreateProjectModal", () => {
 
     renderModal();
 
-    const submitButton = screen.getByRole("button", { name: "创建项目" });
+    const submitButton = screen.getByRole("button", { name:"Tạo dự án" });
     expect(submitButton).toBeDisabled();
 
-    fireEvent.change(screen.getByPlaceholderText("例如：重生之皇后威武"), {
-      target: { value: "演示项目" },
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: Hành trình tuổi thơ"), {
+      target: { value:"Dự án demo" },
     });
 
     expect(submitButton).toBeEnabled();
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(API.createProject).toHaveBeenCalledWith("演示项目", "Photographic", "narration");
+      expect(API.createProject).toHaveBeenCalledWith("Dự án demo","Photographic","narration");
     });
   });
 
   it("disables submission when the project title is empty", () => {
-    vi.spyOn(API, "createProject").mockResolvedValue({
+    vi.spyOn(API,"createProject").mockResolvedValue({
       success: true,
-      name: "project-aa11bb22",
+      name:"project-aa11bb22",
       project: {
-        title: "演示项目",
-        content_mode: "narration",
-        style: "Photographic",
+        title:"Dự án demo",
+        content_mode:"narration",
+        style:"Photographic",
         episodes: [],
         characters: {},
         clues: {},
@@ -71,7 +71,7 @@ describe("CreateProjectModal", () => {
 
     renderModal();
 
-    expect(screen.getByRole("button", { name: "创建项目" })).toBeDisabled();
+    expect(screen.getByRole("button", { name:"Tạo dự án" })).toBeDisabled();
     expect(API.createProject).not.toHaveBeenCalled();
   });
 });

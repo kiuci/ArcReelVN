@@ -1,11 +1,11 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Router, useLocation } from "wouter";
-import { memoryLocation } from "wouter/memory-location";
-import { API, type ProjectEventStreamOptions } from "@/api";
-import { useProjectEventsSSE } from "./useProjectEventsSSE";
-import { useAppStore } from "@/stores/app-store";
-import { useProjectsStore } from "@/stores/projects-store";
+import { act, render, screen, waitFor } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { Router, useLocation } from"wouter";
+import { memoryLocation } from"wouter/memory-location";
+import { API, type ProjectEventStreamOptions } from"@/api";
+import { useProjectEventsSSE } from"./useProjectEventsSSE";
+import { useAppStore } from"@/stores/app-store";
+import { useProjectsStore } from"@/stores/projects-store";
 
 function HookHarness({ projectName }: { projectName: string }) {
   useProjectEventsSSE(projectName);
@@ -13,7 +13,7 @@ function HookHarness({ projectName }: { projectName: string }) {
   return <div data-testid="location">{location}</div>;
 }
 
-function renderHarness(path = "/") {
+function renderHarness(path ="/") {
   const { hook } = memoryLocation({ path });
   return render(
     <Router hook={hook}>
@@ -24,27 +24,26 @@ function renderHarness(path = "/") {
 
 describe("useProjectEventsSSE", () => {
   beforeEach(() => {
-    document.body.innerHTML = "";
+    document.body.innerHTML ="";
     useAppStore.setState(useAppStore.getInitialState(), true);
     useProjectsStore.setState(useProjectsStore.getInitialState(), true);
     vi.restoreAllMocks();
-    vi.spyOn(API, "getProject").mockResolvedValue({
+    vi.spyOn(API,"getProject").mockResolvedValue({
       project: {
-        title: "Demo",
-        content_mode: "narration",
-        style: "Anime",
-        episodes: [{ episode: 1, title: "第一集", script_file: "scripts/episode_1.json" }],
-        characters: { hero: { description: "勇者" } },
+        title:"Demo",
+        content_mode:"narration",
+        style:"Anime",
+        episodes: [{ episode: 1, title:"Tập 1", script_file:"scripts/episode_1.json" }],
+        characters: { hero: { description:"Dũng sĩ" } },
         clues: {},
       },
-      scripts: {
-        "episode_1.json": {
+      scripts: {"episode_1.json": {
           episode: 1,
-          title: "第一集",
-          content_mode: "narration",
+          title:"Tập 1",
+          content_mode:"narration",
           duration_seconds: 4,
-          summary: "",
-          novel: { title: "", chapter: "" },
+          summary:"",
+          novel: { title:"", chapter:"" },
           segments: [],
         },
       },
@@ -53,7 +52,7 @@ describe("useProjectEventsSSE", () => {
 
   it("refreshes and navigates to the focused workspace target for remote changes", async () => {
     let capturedOptions: ProjectEventStreamOptions | undefined;
-    vi.spyOn(API, "openProjectEventStream").mockImplementation((options) => {
+    vi.spyOn(API,"openProjectEventStream").mockImplementation((options) => {
       capturedOptions = options;
       return { close: vi.fn() } as unknown as EventSource;
     });
@@ -65,21 +64,21 @@ describe("useProjectEventsSSE", () => {
     act(() => {
       capturedOptions?.onChanges?.(
         {
-          project_name: "demo",
-          batch_id: "batch-1",
-          fingerprint: "fp-1",
-          generated_at: "2026-03-01T00:00:00Z",
-          source: "filesystem",
+          project_name:"demo",
+          batch_id:"batch-1",
+          fingerprint:"fp-1",
+          generated_at:"2026-03-01T00:00:00Z",
+          source:"filesystem",
           changes: [
             {
-              entity_type: "character",
-              action: "created",
-              entity_id: "hero",
-              label: "角色「hero」",
+              entity_type:"character",
+              action:"created",
+              entity_id:"hero",
+              label:"Nhân vật「hero」",
               focus: {
-                pane: "characters",
-                anchor_type: "character",
-                anchor_id: "hero",
+                pane:"characters",
+                anchor_type:"character",
+                anchor_id:"hero",
               },
               important: true,
             },
@@ -95,18 +94,18 @@ describe("useProjectEventsSSE", () => {
     });
     expect(useAppStore.getState().scrollTarget).toEqual(
       expect.objectContaining({
-        type: "character",
-        id: "hero",
-        route: "/characters",
+        type:"character",
+        id:"hero",
+        route:"/characters",
       }),
     );
     expect(useAppStore.getState().workspaceNotifications[0]).toEqual(
       expect.objectContaining({
-        text: "AI 刚新增了 角色「hero」，点击查看",
+        text:"AI vừa thêm Nhân vật「hero」, bấm để xem",
         target: expect.objectContaining({
-          type: "character",
-          id: "hero",
-          route: "/characters",
+          type:"character",
+          id:"hero",
+          route:"/characters",
         }),
       }),
     );
@@ -115,7 +114,7 @@ describe("useProjectEventsSSE", () => {
 
   it("defers focus when the user is editing", async () => {
     let capturedOptions: ProjectEventStreamOptions | undefined;
-    vi.spyOn(API, "openProjectEventStream").mockImplementation((options) => {
+    vi.spyOn(API,"openProjectEventStream").mockImplementation((options) => {
       capturedOptions = options;
       return { close: vi.fn() } as unknown as EventSource;
     });
@@ -128,21 +127,21 @@ describe("useProjectEventsSSE", () => {
     act(() => {
       capturedOptions?.onChanges?.(
         {
-          project_name: "demo",
-          batch_id: "batch-2",
-          fingerprint: "fp-2",
-          generated_at: "2026-03-01T00:00:00Z",
-          source: "worker",
+          project_name:"demo",
+          batch_id:"batch-2",
+          fingerprint:"fp-2",
+          generated_at:"2026-03-01T00:00:00Z",
+          source:"worker",
           changes: [
             {
-              entity_type: "clue",
-              action: "updated",
-              entity_id: "玉佩",
-              label: "线索「玉佩」",
+              entity_type:"clue",
+              action:"updated",
+              entity_id:"Ngoc Boi",
+              label:"Manh mối「Ngoc Boi」",
               focus: {
-                pane: "clues",
-                anchor_type: "clue",
-                anchor_id: "玉佩",
+                pane:"clues",
+                anchor_type:"clue",
+                anchor_id:"Ngoc Boi",
               },
               important: true,
             },
@@ -154,7 +153,7 @@ describe("useProjectEventsSSE", () => {
 
     await waitFor(() => {
       expect(API.getProject).toHaveBeenCalledWith("demo");
-      expect(useAppStore.getState().workspaceNotifications[0]?.target?.id).toBe("玉佩");
+      expect(useAppStore.getState().workspaceNotifications[0]?.target?.id).toBe("Ngoc Boi");
     });
     expect(screen.getByTestId("location")).toHaveTextContent("/");
     expect(useAppStore.getState().scrollTarget).toBeNull();
@@ -162,7 +161,7 @@ describe("useProjectEventsSSE", () => {
 
   it("shows a toast without navigation for generation completion batches", async () => {
     let capturedOptions: ProjectEventStreamOptions | undefined;
-    vi.spyOn(API, "openProjectEventStream").mockImplementation((options) => {
+    vi.spyOn(API,"openProjectEventStream").mockImplementation((options) => {
       capturedOptions = options;
       return { close: vi.fn() } as unknown as EventSource;
     });
@@ -172,17 +171,17 @@ describe("useProjectEventsSSE", () => {
     act(() => {
       capturedOptions?.onChanges?.(
         {
-          project_name: "demo",
-          batch_id: "batch-3",
-          fingerprint: "fp-3",
-          generated_at: "2026-03-01T00:00:00Z",
-          source: "worker",
+          project_name:"demo",
+          batch_id:"batch-3",
+          fingerprint:"fp-3",
+          generated_at:"2026-03-01T00:00:00Z",
+          source:"worker",
           changes: [
             {
-              entity_type: "segment",
-              action: "storyboard_ready",
-              entity_id: "E1S01",
-              label: "分镜「E1S01」",
+              entity_type:"segment",
+              action:"storyboard_ready",
+              entity_id:"E1S01",
+              label: "Storyboard \"E1S01\"",
               episode: 1,
               focus: null,
               important: true,
@@ -195,12 +194,14 @@ describe("useProjectEventsSSE", () => {
 
     await waitFor(() => {
       expect(API.getProject).toHaveBeenCalledWith("demo");
-      expect(useAppStore.getState().toast?.text).toBe("分镜「E1S01」的分镜图已生成");
+      expect(useAppStore.getState().toast?.text).toBe(
+        "Storyboard \"E1S01\" đã tạo storyboard",
+      );
     });
     expect(useAppStore.getState().toast?.tone).toBe("success");
     expect(useAppStore.getState().workspaceNotifications[0]).toEqual(
       expect.objectContaining({
-        text: "分镜「E1S01」的分镜图已生成",
+        text: "Storyboard \"E1S01\" đã tạo storyboard",
         tone: "success",
         target: null,
       }),
@@ -211,7 +212,7 @@ describe("useProjectEventsSSE", () => {
 
   it("groups remote changes by type and invalidates only the touched entity keys", async () => {
     let capturedOptions: ProjectEventStreamOptions | undefined;
-    vi.spyOn(API, "openProjectEventStream").mockImplementation((options) => {
+    vi.spyOn(API,"openProjectEventStream").mockImplementation((options) => {
       capturedOptions = options;
       return { close: vi.fn() } as unknown as EventSource;
     });
@@ -221,45 +222,45 @@ describe("useProjectEventsSSE", () => {
     act(() => {
       capturedOptions?.onChanges?.(
         {
-          project_name: "demo",
-          batch_id: "batch-grouped",
-          fingerprint: "fp-grouped",
-          generated_at: "2026-03-01T00:00:00Z",
-          source: "filesystem",
+          project_name:"demo",
+          batch_id:"batch-grouped",
+          fingerprint:"fp-grouped",
+          generated_at:"2026-03-01T00:00:00Z",
+          source:"filesystem",
           changes: [
             {
-              entity_type: "character",
-              action: "created",
-              entity_id: "hero",
-              label: "角色「hero」",
+              entity_type:"character",
+              action:"created",
+              entity_id:"hero",
+              label:"Nhân vật「hero」",
               focus: {
-                pane: "characters",
-                anchor_type: "character",
-                anchor_id: "hero",
+                pane:"characters",
+                anchor_type:"character",
+                anchor_id:"hero",
               },
               important: true,
             },
             {
-              entity_type: "character",
-              action: "created",
-              entity_id: "mage",
-              label: "角色「mage」",
+              entity_type:"character",
+              action:"created",
+              entity_id:"mage",
+              label:"Nhân vật「mage」",
               focus: {
-                pane: "characters",
-                anchor_type: "character",
-                anchor_id: "mage",
+                pane:"characters",
+                anchor_type:"character",
+                anchor_id:"mage",
               },
               important: true,
             },
             {
-              entity_type: "clue",
-              action: "updated",
-              entity_id: "玉佩",
-              label: "线索「玉佩」",
+              entity_type:"clue",
+              action:"updated",
+              entity_id:"Ngoc Boi",
+              label:"Manh mối「Ngoc Boi」",
               focus: {
-                pane: "clues",
-                anchor_type: "clue",
-                anchor_id: "玉佩",
+                pane:"clues",
+                anchor_type:"clue",
+                anchor_id:"Ngoc Boi",
               },
               important: true,
             },
@@ -271,29 +272,29 @@ describe("useProjectEventsSSE", () => {
 
     await waitFor(() => {
       expect(API.getProject).toHaveBeenCalledWith("demo");
-      expect(useAppStore.getState().toast?.text).toBe("线索「玉佩」已更新");
+      expect(useAppStore.getState().toast?.text).toBe("Manh mối「Ngoc Boi」 đã cập nhật");
     });
 
     expect(useAppStore.getState().getEntityRevision("character:hero")).toBe(1);
     expect(useAppStore.getState().getEntityRevision("character:mage")).toBe(1);
-    expect(useAppStore.getState().getEntityRevision("clue:玉佩")).toBe(1);
+    expect(useAppStore.getState().getEntityRevision("clue:Ngoc Boi")).toBe(1);
     expect(useAppStore.getState().getEntityRevision("segment:SEG-404")).toBe(0);
     expect(useAppStore.getState().workspaceNotifications).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          text: "AI 刚新增了 2 个角色：hero、mage，点击查看",
+          text: "AI vừa thêm 2 Nhân vật: hero, mage, bấm để xem",
           target: expect.objectContaining({
-            type: "character",
-            id: "hero",
-            route: "/characters",
+            type:"character",
+            id:"hero",
+            route:"/characters",
           }),
         }),
         expect.objectContaining({
-          text: "AI 刚更新了 线索「玉佩」，点击查看",
+          text: "AI vừa cập nhật Manh mối「Ngoc Boi」, bấm để xem",
           target: expect.objectContaining({
-            type: "clue",
-            id: "玉佩",
-            route: "/clues",
+            type:"clue",
+            id:"Ngoc Boi",
+            route:"/clues",
           }),
         }),
       ]),
@@ -302,7 +303,7 @@ describe("useProjectEventsSSE", () => {
 
   it("refreshes without changing focus for webui-originated batches", async () => {
     let capturedOptions: ProjectEventStreamOptions | undefined;
-    vi.spyOn(API, "openProjectEventStream").mockImplementation((options) => {
+    vi.spyOn(API,"openProjectEventStream").mockImplementation((options) => {
       capturedOptions = options;
       return { close: vi.fn() } as unknown as EventSource;
     });
@@ -312,21 +313,21 @@ describe("useProjectEventsSSE", () => {
     act(() => {
       capturedOptions?.onChanges?.(
         {
-          project_name: "demo",
-          batch_id: "batch-3",
-          fingerprint: "fp-3",
-          generated_at: "2026-03-01T00:00:00Z",
-          source: "webui",
+          project_name:"demo",
+          batch_id:"batch-3",
+          fingerprint:"fp-3",
+          generated_at:"2026-03-01T00:00:00Z",
+          source:"webui",
           changes: [
             {
-              entity_type: "clue",
-              action: "updated",
-              entity_id: "玉佩",
-              label: "线索「玉佩」",
+              entity_type:"clue",
+              action:"updated",
+              entity_id:"Ngoc Boi",
+              label:"Manh mối「Ngoc Boi」",
               focus: {
-                pane: "clues",
-                anchor_type: "clue",
-                anchor_id: "玉佩",
+                pane:"clues",
+                anchor_type:"clue",
+                anchor_id:"Ngoc Boi",
               },
               important: true,
             },
@@ -346,34 +347,34 @@ describe("useProjectEventsSSE", () => {
 
   it("defers remote navigation when a workspace edit marker is present", async () => {
     let capturedOptions: ProjectEventStreamOptions | undefined;
-    vi.spyOn(API, "openProjectEventStream").mockImplementation((options) => {
+    vi.spyOn(API,"openProjectEventStream").mockImplementation((options) => {
       capturedOptions = options;
       return { close: vi.fn() } as unknown as EventSource;
     });
 
     renderHarness("/characters");
     const editingMarker = document.createElement("div");
-    editingMarker.setAttribute("data-workspace-editing", "true");
+    editingMarker.setAttribute("data-workspace-editing","true");
     document.body.appendChild(editingMarker);
 
     act(() => {
       capturedOptions?.onChanges?.(
         {
-          project_name: "demo",
-          batch_id: "batch-4",
-          fingerprint: "fp-4",
-          generated_at: "2026-03-01T00:00:00Z",
-          source: "filesystem",
+          project_name:"demo",
+          batch_id:"batch-4",
+          fingerprint:"fp-4",
+          generated_at:"2026-03-01T00:00:00Z",
+          source:"filesystem",
           changes: [
             {
-              entity_type: "clue",
-              action: "updated",
-              entity_id: "玉佩",
-              label: "线索「玉佩」",
+              entity_type:"clue",
+              action:"updated",
+              entity_id:"Ngoc Boi",
+              label:"Manh mối「Ngoc Boi」",
               focus: {
-                pane: "clues",
-                anchor_type: "clue",
-                anchor_id: "玉佩",
+                pane:"clues",
+                anchor_type:"clue",
+                anchor_id:"Ngoc Boi",
               },
               important: true,
             },
@@ -384,7 +385,7 @@ describe("useProjectEventsSSE", () => {
     });
 
     await waitFor(() => {
-      expect(useAppStore.getState().workspaceNotifications[0]?.target?.id).toBe("玉佩");
+      expect(useAppStore.getState().workspaceNotifications[0]?.target?.id).toBe("Ngoc Boi");
     });
     expect(screen.getByTestId("location")).toHaveTextContent("/characters");
     expect(useAppStore.getState().scrollTarget).toBeNull();
@@ -392,7 +393,7 @@ describe("useProjectEventsSSE", () => {
 
   it("extracts asset_fingerprints from SSE changes and updates store", async () => {
     let capturedOptions: ProjectEventStreamOptions | undefined;
-    vi.spyOn(API, "openProjectEventStream").mockImplementation((options) => {
+    vi.spyOn(API,"openProjectEventStream").mockImplementation((options) => {
       capturedOptions = options;
       return { close: vi.fn() } as unknown as EventSource;
     });
@@ -402,20 +403,20 @@ describe("useProjectEventsSSE", () => {
     act(() => {
       capturedOptions?.onChanges?.(
         {
-          project_name: "demo",
-          batch_id: "batch-fp",
-          fingerprint: "fp-fp",
-          generated_at: "2026-03-01T00:00:00Z",
-          source: "worker",
+          project_name:"demo",
+          batch_id:"batch-fp",
+          fingerprint:"fp-fp",
+          generated_at:"2026-03-01T00:00:00Z",
+          source:"worker",
           changes: [
             {
-              entity_type: "segment",
-              action: "storyboard_ready",
-              entity_id: "E1S01",
-              label: "分镜「E1S01」",
+              entity_type:"segment",
+              action:"storyboard_ready",
+              entity_id:"E1S01",
+              label: "Storyboard \"E1S01\"",
               focus: null,
               important: true,
-              asset_fingerprints: { "storyboards/scene_E1S01.png": 1710288000 },
+              asset_fingerprints: {"storyboards/scene_E1S01.png": 1710288000 },
             },
           ],
         },
@@ -423,7 +424,7 @@ describe("useProjectEventsSSE", () => {
       );
     });
 
-    // fingerprints 应立即（同步）写入 store，无需等待 getProject
+    // fingerprints should be written immediately (sync), no need to wait for getProject
     expect(useProjectsStore.getState().getAssetFingerprint("storyboards/scene_E1S01.png")).toBe(1710288000);
   });
 });

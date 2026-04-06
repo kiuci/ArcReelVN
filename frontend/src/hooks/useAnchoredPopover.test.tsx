@@ -1,8 +1,8 @@
-import { createPortal } from "react-dom";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useRef } from "react";
-import { useAnchoredPopover } from "./useAnchoredPopover";
+import { createPortal } from"react-dom";
+import { fireEvent, render, screen } from"@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from"vitest";
+import { useRef } from"react";
+import { useAnchoredPopover } from"./useAnchoredPopover";
 
 class MockResizeObserver {
   observe() {}
@@ -61,19 +61,19 @@ function BottomEdgePopoverHarness({ onClose }: { onClose: () => void }) {
 describe("useAnchoredPopover", () => {
   beforeEach(() => {
     vi.stubGlobal("ResizeObserver", MockResizeObserver);
-    Object.defineProperty(document.documentElement, "clientWidth", {
+    Object.defineProperty(document.documentElement,"clientWidth", {
       configurable: true,
       value: 1200,
     });
-    Object.defineProperty(document.documentElement, "clientHeight", {
+    Object.defineProperty(document.documentElement,"clientHeight", {
       configurable: true,
       value: 900,
     });
 
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    vi.spyOn(HTMLElement.prototype,"getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       const testId = this.getAttribute("data-testid");
 
-      if (testId === "anchor") {
+      if (testId ==="anchor") {
         return DOMRect.fromRect({
           x: 500,
           y: 60,
@@ -82,7 +82,7 @@ describe("useAnchoredPopover", () => {
         });
       }
 
-      if (testId === "popover") {
+      if (testId ==="popover") {
         return DOMRect.fromRect({
           x: 0,
           y: 0,
@@ -91,7 +91,7 @@ describe("useAnchoredPopover", () => {
         });
       }
 
-      if (testId === "bottom-anchor") {
+      if (testId ==="bottom-anchor") {
         return DOMRect.fromRect({
           x: 500,
           y: 820,
@@ -100,7 +100,7 @@ describe("useAnchoredPopover", () => {
         });
       }
 
-      if (testId === "bottom-popover") {
+      if (testId ==="bottom-popover") {
         return DOMRect.fromRect({
           x: 0,
           y: 0,
@@ -146,7 +146,7 @@ describe("useAnchoredPopover", () => {
     fireEvent.pointerDown(document.body);
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.keyDown(document, { key:"Escape" });
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 });

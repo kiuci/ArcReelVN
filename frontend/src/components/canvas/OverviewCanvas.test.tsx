@@ -1,10 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { API } from "@/api";
-import { OverviewCanvas } from "./OverviewCanvas";
-import { useAppStore } from "@/stores/app-store";
-import { useProjectsStore } from "@/stores/projects-store";
-import type { ProjectData } from "@/types";
+import { fireEvent, render, screen, waitFor } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { API } from"@/api";
+import { OverviewCanvas } from"./OverviewCanvas";
+import { useAppStore } from"@/stores/app-store";
+import { useProjectsStore } from"@/stores/projects-store";
+import type { ProjectData } from"@/types";
 
 vi.mock("./WelcomeCanvas", () => ({
   WelcomeCanvas: () => <div data-testid="welcome-canvas">welcome</div>,
@@ -12,17 +12,17 @@ vi.mock("./WelcomeCanvas", () => ({
 
 function makeProjectData(overrides: Partial<ProjectData> = {}): ProjectData {
   return {
-    title: "Demo",
-    content_mode: "narration",
-    style: "Anime",
-    style_description: "old description",
+    title:"Demo",
+    content_mode:"narration",
+    style:"Anime",
+    style_description:"old description",
     overview: {
-      synopsis: "summary",
-      genre: "fantasy",
-      theme: "growth",
-      world_setting: "palace",
+      synopsis:"summary",
+      genre:"fantasy",
+      theme:"growth",
+      world_setting:"palace",
     },
-    episodes: [{ episode: 1, title: "EP1", script_file: "scripts/episode_1.json" }],
+    episodes: [{ episode: 1, title:"EP1", script_file:"scripts/episode_1.json" }],
     characters: {},
     clues: {},
     ...overrides,
@@ -38,16 +38,16 @@ describe("OverviewCanvas", () => {
   });
 
   it("uploads and deletes the style reference image from the workspace", async () => {
-    vi.spyOn(API, "uploadStyleImage").mockResolvedValue({
+    vi.spyOn(API,"uploadStyleImage").mockResolvedValue({
       success: true,
-      style_image: "style_reference.png",
-      style_description: "updated",
-      url: "u",
+      style_image:"style_reference.png",
+      style_description:"updated",
+      url:"u",
     });
-    vi.spyOn(API, "deleteStyleImage").mockResolvedValue({ success: true });
-    vi.spyOn(API, "getProject")
+    vi.spyOn(API,"deleteStyleImage").mockResolvedValue({ success: true });
+    vi.spyOn(API,"getProject")
       .mockResolvedValueOnce({
-        project: makeProjectData({ style_image: "style_reference.png" }),
+        project: makeProjectData({ style_image:"style_reference.png" }),
         scripts: {},
       })
       .mockResolvedValueOnce({
@@ -59,7 +59,7 @@ describe("OverviewCanvas", () => {
       <OverviewCanvas projectName="demo" projectData={makeProjectData()} />,
     );
 
-    const file = new File(["style"], "style.png", { type: "image/png" });
+    const file = new File(["style"],"style.png", { type:"image/png" });
     const fileInput = container.querySelector("input[type='file']");
     expect(fileInput).not.toBeNull();
 
@@ -73,11 +73,11 @@ describe("OverviewCanvas", () => {
     rerender(
       <OverviewCanvas
         projectName="demo"
-        projectData={makeProjectData({ style_image: "style_reference.png" })}
+        projectData={makeProjectData({ style_image:"style_reference.png" })}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "删除参考图" }));
+    fireEvent.click(screen.getByRole("button", { name:"Xoá ảnh tham chiếu" }));
 
     await waitFor(() => {
       expect(API.deleteStyleImage).toHaveBeenCalledWith("demo");
@@ -86,9 +86,9 @@ describe("OverviewCanvas", () => {
   }, 10_000);
 
   it("shows a save action only when style description is edited", async () => {
-    vi.spyOn(API, "updateStyleDescription").mockResolvedValue({ success: true });
-    vi.spyOn(API, "getProject").mockResolvedValue({
-      project: makeProjectData({ style_description: "new description" }),
+    vi.spyOn(API,"updateStyleDescription").mockResolvedValue({ success: true });
+    vi.spyOn(API,"getProject").mockResolvedValue({
+      project: makeProjectData({ style_description:"new description" }),
       scripts: {},
     });
 
@@ -97,24 +97,21 @@ describe("OverviewCanvas", () => {
     );
 
     expect(
-      screen.queryByRole("button", { name: "保存风格描述" }),
+      screen.queryByRole("button", { name:"Lưu mô tả phong cách" }),
     ).not.toBeInTheDocument();
 
     fireEvent.change(
-      screen.getByPlaceholderText(
-        "上传风格参考图后，系统会自动分析并填充风格描述；也可以手动编辑。",
+      screen.getByPlaceholderText("Sau khi tải ảnh tham chiếu phong cách, hệ thống sẽ tự phân tích và điền mô tả; cũng có thể chỉnh sửa.",
       ),
       {
-        target: { value: "new description" },
+        target: { value:"new description" },
       },
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "保存风格描述" }));
+    fireEvent.click(screen.getByRole("button", { name:"Lưu mô tả phong cách" }));
 
     await waitFor(() => {
-      expect(API.updateStyleDescription).toHaveBeenCalledWith(
-        "demo",
-        "new description",
+      expect(API.updateStyleDescription).toHaveBeenCalledWith("demo","new description",
       );
       expect(API.getProject).toHaveBeenCalled();
     });

@@ -1,7 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CharacterCard } from "./CharacterCard";
-import { useAppStore } from "@/stores/app-store";
+import { fireEvent, render, screen, waitFor } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { CharacterCard } from"./CharacterCard";
+import { useAppStore } from"@/stores/app-store";
 
 vi.mock("@/components/canvas/timeline/VersionTimeMachine", () => ({
   VersionTimeMachine: () => <div data-testid="version-time-machine">versions</div>,
@@ -11,11 +11,11 @@ describe("CharacterCard", () => {
   beforeEach(() => {
     useAppStore.setState(useAppStore.getInitialState(), true);
     vi.restoreAllMocks();
-    Object.defineProperty(globalThis.URL, "createObjectURL", {
+    Object.defineProperty(globalThis.URL,"createObjectURL", {
       writable: true,
-      value: vi.fn(() => "blob:character-ref"),
+      value: vi.fn(() =>"blob:character-ref"),
     });
-    Object.defineProperty(globalThis.URL, "revokeObjectURL", {
+    Object.defineProperty(globalThis.URL,"revokeObjectURL", {
       writable: true,
       value: vi.fn(),
     });
@@ -26,9 +26,9 @@ describe("CharacterCard", () => {
       <CharacterCard
         name="Hero"
         character={{
-          description: "hero desc",
-          voice_style: "warm",
-          reference_image: "characters/refs/Hero.png",
+          description:"hero desc",
+          voice_style:"warm",
+          reference_image:"characters/refs/Hero.png",
         }}
         projectName="demo"
         onSave={vi.fn()}
@@ -36,9 +36,7 @@ describe("CharacterCard", () => {
       />,
     );
 
-    expect(screen.getByAltText("Hero 参考图")).toHaveAttribute(
-      "src",
-      "/api/v1/files/demo/characters/refs/Hero.png",
+    expect(screen.getByAltText("Hero Ảnh tham chiếu")).toHaveAttribute("src","/api/v1/files/demo/characters/refs/Hero.png",
     );
   });
 
@@ -47,7 +45,7 @@ describe("CharacterCard", () => {
     const { container } = render(
       <CharacterCard
         name="Hero"
-        character={{ description: "hero desc", voice_style: "warm" }}
+        character={{ description:"hero desc", voice_style:"warm" }}
         projectName="demo"
         onSave={onSave}
         onGenerate={vi.fn()}
@@ -57,17 +55,17 @@ describe("CharacterCard", () => {
     const fileInput = container.querySelector("input[type='file']");
     expect(fileInput).not.toBeNull();
 
-    const file = new File(["ref"], "hero.png", { type: "image/png" });
+    const file = new File(["ref"],"hero.png", { type:"image/png" });
     fireEvent.change(fileInput as HTMLInputElement, { target: { files: [file] } });
 
-    expect(screen.getByText("待保存参考图")).toBeInTheDocument();
+    expect(screen.getByText("Chờ lưu ảnh tham chiếu")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+    fireEvent.click(screen.getByRole("button", { name:"Lưu" }));
 
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("Hero", {
-        description: "hero desc",
-        voiceStyle: "warm",
+        description:"hero desc",
+        voiceStyle:"warm",
         referenceFile: file,
       });
     });
@@ -77,23 +75,23 @@ describe("CharacterCard", () => {
     render(
       <CharacterCard
         name="Hero"
-        character={{ description: "hero desc", voice_style: "warm" }}
+        character={{ description:"hero desc", voice_style:"warm" }}
         projectName="demo"
         onSave={vi.fn().mockResolvedValue(undefined)}
         onGenerate={vi.fn()}
       />,
     );
 
-    const textarea = screen.getByPlaceholderText("输入角色描述...");
-    Object.defineProperty(textarea, "scrollHeight", {
+    const textarea = screen.getByPlaceholderText("Nhập mô tả nhân vật...");
+    Object.defineProperty(textarea,"scrollHeight", {
       configurable: true,
       value: 128,
     });
 
-    fireEvent.change(textarea, { target: { value: "hero desc with more lines" } });
+    fireEvent.change(textarea, { target: { value:"hero desc with more lines" } });
 
     await waitFor(() => {
-      expect(textarea).toHaveStyle({ height: "128px" });
+      expect(textarea).toHaveStyle({ height:"128px" });
     });
   });
 });

@@ -1,9 +1,9 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { API } from "@/api";
-import { useAssistantStore } from "@/stores/assistant-store";
-import type { AssistantSnapshot, PendingQuestion, SessionMeta } from "@/types";
-import { useAssistantSession } from "./useAssistantSession";
+import { act, renderHook, waitFor } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { API } from"@/api";
+import { useAssistantStore } from"@/stores/assistant-store";
+import type { AssistantSnapshot, PendingQuestion, SessionMeta } from"@/types";
+import { useAssistantSession } from"./useAssistantSession";
 
 class MockEventSource {
   static instances: MockEventSource[] = [];
@@ -34,25 +34,25 @@ class MockEventSource {
 function makeSession(id: string, status: SessionMeta["status"]): SessionMeta {
   return {
     id,
-    project_name: "demo",
+    project_name:"demo",
     title: id,
     status,
-    created_at: "2026-02-01T00:00:00Z",
-    updated_at: "2026-02-01T00:00:00Z",
+    created_at:"2026-02-01T00:00:00Z",
+    updated_at:"2026-02-01T00:00:00Z",
   };
 }
 
-function makePendingQuestion(questionId: string = "q-1"): PendingQuestion {
+function makePendingQuestion(questionId: string ="q-1"): PendingQuestion {
   return {
     question_id: questionId,
     questions: [
       {
-        header: "输出",
-        question: "输出格式是什么？",
+        header:"Đầu ra",
+        question:"Định dạng đầu ra là gì?",
         multiSelect: false,
         options: [
-          { label: "摘要", description: "简洁输出" },
-          { label: "详细", description: "完整说明" },
+          { label:"Tóm tắt", description:"Ngắn gọn" },
+          { label:"Chi tiết", description:"Mô tả đầy đủ" },
         ],
       },
     ],
@@ -61,8 +61,8 @@ function makePendingQuestion(questionId: string = "q-1"): PendingQuestion {
 
 function makeSnapshot(overrides: Partial<AssistantSnapshot> = {}): AssistantSnapshot {
   return {
-    session_id: "session-1",
-    status: "idle",
+    session_id:"session-1",
+    status:"idle",
     turns: [],
     draft_turn: null,
     pending_questions: [],
@@ -86,14 +86,14 @@ describe("useAssistantSession", () => {
     MockEventSource.instances = [];
     vi.restoreAllMocks();
     vi.stubGlobal("EventSource", MockEventSource as unknown as typeof EventSource);
-    vi.spyOn(API, "listAssistantSkills").mockResolvedValue({ skills: [] });
+    vi.spyOn(API,"listAssistantSkills").mockResolvedValue({ skills: [] });
   });
 
   it("writes pendingQuestion from question SSE events", async () => {
-    vi.spyOn(API, "listAssistantSessions").mockResolvedValue({
-      sessions: [makeSession("session-1", "running")],
+    vi.spyOn(API,"listAssistantSessions").mockResolvedValue({
+      sessions: [makeSession("session-1","running")],
     });
-    vi.spyOn(API, "getAssistantSession").mockResolvedValue({ session: makeSession("session-1", "running") });
+    vi.spyOn(API,"getAssistantSession").mockResolvedValue({ session: makeSession("session-1","running") });
 
     renderHook(() => useAssistantSession("demo"));
 
@@ -111,11 +111,11 @@ describe("useAssistantSession", () => {
   });
 
   it("restores pendingQuestion from idle snapshots", async () => {
-    vi.spyOn(API, "listAssistantSessions").mockResolvedValue({
-      sessions: [makeSession("session-1", "idle")],
+    vi.spyOn(API,"listAssistantSessions").mockResolvedValue({
+      sessions: [makeSession("session-1","idle")],
     });
-    vi.spyOn(API, "getAssistantSession").mockResolvedValue({ session: makeSession("session-1", "idle") });
-    vi.spyOn(API, "getAssistantSnapshot").mockResolvedValue(
+    vi.spyOn(API,"getAssistantSession").mockResolvedValue({ session: makeSession("session-1","idle") });
+    vi.spyOn(API,"getAssistantSnapshot").mockResolvedValue(
       makeSnapshot({ pending_questions: [makePendingQuestion()] }),
     );
 
@@ -128,13 +128,13 @@ describe("useAssistantSession", () => {
   });
 
   it("submits answers successfully and clears pendingQuestion", async () => {
-    vi.spyOn(API, "listAssistantSessions").mockResolvedValue({
-      sessions: [makeSession("session-1", "idle")],
+    vi.spyOn(API,"listAssistantSessions").mockResolvedValue({
+      sessions: [makeSession("session-1","idle")],
     });
-    vi.spyOn(API, "getAssistantSession").mockResolvedValue({ session: makeSession("session-1", "idle") });
-    vi.spyOn(API, "getAssistantSnapshot").mockResolvedValue(makeSnapshot());
+    vi.spyOn(API,"getAssistantSession").mockResolvedValue({ session: makeSession("session-1","idle") });
+    vi.spyOn(API,"getAssistantSnapshot").mockResolvedValue(makeSnapshot());
     const answerSpy = vi
-      .spyOn(API, "answerAssistantQuestion")
+      .spyOn(API,"answerAssistantQuestion")
       .mockResolvedValue({ success: true });
 
     const { result } = renderHook(() => useAssistantSession("demo"));
@@ -148,23 +148,22 @@ describe("useAssistantSession", () => {
     });
 
     await act(async () => {
-      await result.current.answerQuestion("q-1", { "输出格式是什么？": "摘要" });
+      await result.current.answerQuestion("q-1", {"Định dạng đầu ra là gì?":"Tóm tắt" });
     });
 
-    expect(answerSpy).toHaveBeenCalledWith("demo", "session-1", "q-1", {
-      "输出格式是什么？": "摘要",
+    expect(answerSpy).toHaveBeenCalledWith("demo","session-1","q-1", {"Định dạng đầu ra là gì?":"Tóm tắt",
     });
     expect(useAssistantStore.getState().pendingQuestion).toBeNull();
     expect(useAssistantStore.getState().answeringQuestion).toBe(false);
   });
 
   it("keeps pendingQuestion and surfaces errors when answer submission fails", async () => {
-    vi.spyOn(API, "listAssistantSessions").mockResolvedValue({
-      sessions: [makeSession("session-1", "idle")],
+    vi.spyOn(API,"listAssistantSessions").mockResolvedValue({
+      sessions: [makeSession("session-1","idle")],
     });
-    vi.spyOn(API, "getAssistantSession").mockResolvedValue({ session: makeSession("session-1", "idle") });
-    vi.spyOn(API, "getAssistantSnapshot").mockResolvedValue(makeSnapshot());
-    vi.spyOn(API, "answerAssistantQuestion").mockRejectedValue(new Error("回答失败"));
+    vi.spyOn(API,"getAssistantSession").mockResolvedValue({ session: makeSession("session-1","idle") });
+    vi.spyOn(API,"getAssistantSnapshot").mockResolvedValue(makeSnapshot());
+    vi.spyOn(API,"answerAssistantQuestion").mockRejectedValue(new Error("Trả lời thất bại"));
 
     const { result } = renderHook(() => useAssistantSession("demo"));
 
@@ -177,25 +176,25 @@ describe("useAssistantSession", () => {
     });
 
     await act(async () => {
-      await result.current.answerQuestion("q-1", { "输出格式是什么？": "摘要" });
+      await result.current.answerQuestion("q-1", {"Định dạng đầu ra là gì?":"Tóm tắt" });
     });
 
     expect(useAssistantStore.getState().pendingQuestion?.question_id).toBe("q-1");
     expect(useAssistantStore.getState().answeringQuestion).toBe(false);
-    expect(useAssistantStore.getState().error).toBe("回答失败");
+    expect(useAssistantStore.getState().error).toBe("Trả lời thất bại");
   });
 
   it("clears pendingQuestion when creating or switching sessions", async () => {
-    vi.spyOn(API, "listAssistantSessions").mockResolvedValue({
+    vi.spyOn(API,"listAssistantSessions").mockResolvedValue({
       sessions: [
-        makeSession("session-1", "idle"),
-        makeSession("session-2", "idle"),
+        makeSession("session-1","idle"),
+        makeSession("session-2","idle"),
       ],
     });
-    vi.spyOn(API, "getAssistantSession").mockImplementation(async (_projectName, sessionId) => ({
-      session: makeSession(sessionId, "idle"),
+    vi.spyOn(API,"getAssistantSession").mockImplementation(async (_projectName, sessionId) => ({
+      session: makeSession(sessionId,"idle"),
     }));
-    vi.spyOn(API, "getAssistantSnapshot").mockResolvedValue(makeSnapshot());
+    vi.spyOn(API,"getAssistantSnapshot").mockResolvedValue(makeSnapshot());
 
     const { result } = renderHook(() => useAssistantSession("demo"));
 
@@ -230,12 +229,12 @@ describe("useAssistantSession", () => {
   });
 
   it("restores session state and removes optimistic turn when send fails", async () => {
-    vi.spyOn(API, "listAssistantSessions").mockResolvedValue({
-      sessions: [makeSession("session-1", "idle")],
+    vi.spyOn(API,"listAssistantSessions").mockResolvedValue({
+      sessions: [makeSession("session-1","idle")],
     });
-    vi.spyOn(API, "getAssistantSession").mockResolvedValue({ session: makeSession("session-1", "idle") });
-    vi.spyOn(API, "getAssistantSnapshot").mockResolvedValue(makeSnapshot());
-    vi.spyOn(API, "sendAssistantMessage").mockRejectedValue(new Error("发送失败"));
+    vi.spyOn(API,"getAssistantSession").mockResolvedValue({ session: makeSession("session-1","idle") });
+    vi.spyOn(API,"getAssistantSnapshot").mockResolvedValue(makeSnapshot());
+    vi.spyOn(API,"sendAssistantMessage").mockRejectedValue(new Error("Gửi thất bại"));
 
     const { result } = renderHook(() => useAssistantSession("demo"));
 
@@ -250,30 +249,30 @@ describe("useAssistantSession", () => {
     expect(useAssistantStore.getState().sending).toBe(false);
     expect(useAssistantStore.getState().sessionStatus).toBe("idle");
     expect(useAssistantStore.getState().turns).toEqual([]);
-    expect(useAssistantStore.getState().error).toBe("发送失败");
+    expect(useAssistantStore.getState().error).toBe("Gửi thất bại");
     expect(MockEventSource.instances).toHaveLength(0);
   });
 
   it("ignores delayed send completions after switching sessions", async () => {
-    vi.spyOn(API, "listAssistantSessions").mockResolvedValue({
+    vi.spyOn(API,"listAssistantSessions").mockResolvedValue({
       sessions: [
-        makeSession("session-1", "idle"),
-        makeSession("session-2", "idle"),
+        makeSession("session-1","idle"),
+        makeSession("session-2","idle"),
       ],
     });
-    vi.spyOn(API, "getAssistantSession").mockImplementation(async (_projectName, sessionId) => ({
-      session: makeSession(sessionId, "idle"),
+    vi.spyOn(API,"getAssistantSession").mockImplementation(async (_projectName, sessionId) => ({
+      session: makeSession(sessionId,"idle"),
     }));
-    vi.spyOn(API, "getAssistantSnapshot").mockImplementation(async (_projectName, sessionId) =>
+    vi.spyOn(API,"getAssistantSnapshot").mockImplementation(async (_projectName, sessionId) =>
       makeSnapshot({
         session_id: sessionId,
-        turns: sessionId === "session-2"
-          ? [{ type: "assistant", content: [{ type: "text", text: "session-2" }] }]
+        turns: sessionId ==="session-2"
+          ? [{ type:"assistant", content: [{ type:"text", text:"session-2" }] }]
           : [],
       }),
     );
     const deferred = createDeferred<{ session_id: string; status: string }>();
-    vi.spyOn(API, "sendAssistantMessage").mockReturnValue(deferred.promise);
+    vi.spyOn(API,"sendAssistantMessage").mockReturnValue(deferred.promise);
 
     const { result } = renderHook(() => useAssistantSession("demo"));
 
@@ -296,11 +295,11 @@ describe("useAssistantSession", () => {
     expect(useAssistantStore.getState().currentSessionId).toBe("session-2");
     expect(useAssistantStore.getState().sending).toBe(false);
     expect(useAssistantStore.getState().turns).toEqual([
-      { type: "assistant", content: [{ type: "text", text: "session-2" }] },
+      { type:"assistant", content: [{ type:"text", text:"session-2" }] },
     ]);
 
     await act(async () => {
-      deferred.resolve({ session_id: "session-1", status: "running" });
+      deferred.resolve({ session_id:"session-1", status:"running" });
       await deferred.promise;
     });
 
@@ -309,12 +308,12 @@ describe("useAssistantSession", () => {
   });
 
   it("drops optimistic turn once snapshot contains the committed user turn", async () => {
-    vi.spyOn(API, "listAssistantSessions").mockResolvedValue({
-      sessions: [makeSession("session-1", "idle")],
+    vi.spyOn(API,"listAssistantSessions").mockResolvedValue({
+      sessions: [makeSession("session-1","idle")],
     });
-    vi.spyOn(API, "getAssistantSession").mockResolvedValue({ session: makeSession("session-1", "idle") });
-    vi.spyOn(API, "getAssistantSnapshot").mockResolvedValue(makeSnapshot());
-    vi.spyOn(API, "sendAssistantMessage").mockResolvedValue({ session_id: "session-1", status: "running" });
+    vi.spyOn(API,"getAssistantSession").mockResolvedValue({ session: makeSession("session-1","idle") });
+    vi.spyOn(API,"getAssistantSnapshot").mockResolvedValue(makeSnapshot());
+    vi.spyOn(API,"sendAssistantMessage").mockResolvedValue({ session_id:"session-1", status:"running" });
 
     const { result } = renderHook(() => useAssistantSession("demo"));
 
@@ -332,19 +331,19 @@ describe("useAssistantSession", () => {
 
     act(() => {
       MockEventSource.instances[0].emit("snapshot", makeSnapshot({
-        status: "running",
+        status:"running",
         turns: [
           {
-            type: "user",
-            uuid: "real-user-1",
-            timestamp: "2099-01-01T00:00:00Z",
-            content: [{ type: "text", text: "hello" }],
+            type:"user",
+            uuid:"real-user-1",
+            timestamp:"2099-01-01T00:00:00Z",
+            content: [{ type:"text", text:"hello" }],
           },
           {
-            type: "assistant",
-            uuid: "assistant-1",
-            timestamp: "2099-01-01T00:00:01Z",
-            content: [{ type: "text", text: "hi" }],
+            type:"assistant",
+            uuid:"assistant-1",
+            timestamp:"2099-01-01T00:00:01Z",
+            content: [{ type:"text", text:"hi" }],
           },
         ],
       }));
@@ -352,42 +351,42 @@ describe("useAssistantSession", () => {
 
     expect(useAssistantStore.getState().turns).toEqual([
       {
-        type: "user",
-        uuid: "real-user-1",
-        timestamp: "2099-01-01T00:00:00Z",
-        content: [{ type: "text", text: "hello" }],
+        type:"user",
+        uuid:"real-user-1",
+        timestamp:"2099-01-01T00:00:00Z",
+        content: [{ type:"text", text:"hello" }],
       },
       {
-        type: "assistant",
-        uuid: "assistant-1",
-        timestamp: "2099-01-01T00:00:01Z",
-        content: [{ type: "text", text: "hi" }],
+        type:"assistant",
+        uuid:"assistant-1",
+        timestamp:"2099-01-01T00:00:01Z",
+        content: [{ type:"text", text:"hi" }],
       },
     ]);
   });
 
   it("keeps optimistic turn when same-text snapshot only contains an older round", async () => {
-    vi.spyOn(API, "listAssistantSessions").mockResolvedValue({
-      sessions: [makeSession("session-1", "idle")],
+    vi.spyOn(API,"listAssistantSessions").mockResolvedValue({
+      sessions: [makeSession("session-1","idle")],
     });
-    vi.spyOn(API, "getAssistantSession").mockResolvedValue({ session: makeSession("session-1", "idle") });
-    vi.spyOn(API, "getAssistantSnapshot").mockResolvedValue(makeSnapshot({
+    vi.spyOn(API,"getAssistantSession").mockResolvedValue({ session: makeSession("session-1","idle") });
+    vi.spyOn(API,"getAssistantSnapshot").mockResolvedValue(makeSnapshot({
       turns: [
         {
-          type: "user",
-          uuid: "old-user-1",
-          timestamp: "2026-01-01T00:00:00Z",
-          content: [{ type: "text", text: "hello" }],
+          type:"user",
+          uuid:"old-user-1",
+          timestamp:"2026-01-01T00:00:00Z",
+          content: [{ type:"text", text:"hello" }],
         },
         {
-          type: "assistant",
-          uuid: "old-assistant-1",
-          timestamp: "2026-01-01T00:00:01Z",
-          content: [{ type: "text", text: "first reply" }],
+          type:"assistant",
+          uuid:"old-assistant-1",
+          timestamp:"2026-01-01T00:00:01Z",
+          content: [{ type:"text", text:"first reply" }],
         },
       ],
     }));
-    vi.spyOn(API, "sendAssistantMessage").mockResolvedValue({ session_id: "session-1", status: "running" });
+    vi.spyOn(API,"sendAssistantMessage").mockResolvedValue({ session_id:"session-1", status:"running" });
 
     const { result } = renderHook(() => useAssistantSession("demo"));
 
@@ -405,19 +404,19 @@ describe("useAssistantSession", () => {
 
     act(() => {
       MockEventSource.instances[0].emit("snapshot", makeSnapshot({
-        status: "running",
+        status:"running",
         turns: [
           {
-            type: "user",
-            uuid: "old-user-1",
-            timestamp: "2026-01-01T00:00:00Z",
-            content: [{ type: "text", text: "hello" }],
+            type:"user",
+            uuid:"old-user-1",
+            timestamp:"2026-01-01T00:00:00Z",
+            content: [{ type:"text", text:"hello" }],
           },
           {
-            type: "assistant",
-            uuid: "old-assistant-1",
-            timestamp: "2026-01-01T00:00:01Z",
-            content: [{ type: "text", text: "first reply" }],
+            type:"assistant",
+            uuid:"old-assistant-1",
+            timestamp:"2026-01-01T00:00:01Z",
+            content: [{ type:"text", text:"first reply" }],
           },
         ],
       }));

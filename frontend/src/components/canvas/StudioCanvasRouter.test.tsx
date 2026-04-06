@@ -1,12 +1,12 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Router } from "wouter";
-import { memoryLocation } from "wouter/memory-location";
-import { API } from "@/api";
-import { useAppStore } from "@/stores/app-store";
-import { useProjectsStore } from "@/stores/projects-store";
-import { StudioCanvasRouter } from "@/components/canvas/StudioCanvasRouter";
-import type { EpisodeScript, ProjectData } from "@/types";
+import { fireEvent, render, screen, waitFor } from"@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from"vitest";
+import { Router } from"wouter";
+import { memoryLocation } from"wouter/memory-location";
+import { API } from"@/api";
+import { useAppStore } from"@/stores/app-store";
+import { useProjectsStore } from"@/stores/projects-store";
+import { StudioCanvasRouter } from"@/components/canvas/StudioCanvasRouter";
+import type { EpisodeScript, ProjectData } from"@/types";
 
 vi.mock("./OverviewCanvas", () => ({
   OverviewCanvas: () => <div data-testid="overview-canvas">Overview</div>,
@@ -31,8 +31,8 @@ vi.mock("./timeline/TimelineCanvas", () => ({
     onGenerateVideo?: (segmentId: string) => void;
   }) => (
     <div data-testid="timeline-canvas">
-      <div data-testid="timeline-has-script">{episodeScript ? "yes" : "no"}</div>
-      <button onClick={() => onUpdatePrompt?.("SEG-1", "image_prompt", "new prompt")}>
+      <div data-testid="timeline-has-script">{episodeScript ?"yes" :"no"}</div>
+      <button onClick={() => onUpdatePrompt?.("SEG-1","image_prompt","new prompt")}>
         update-prompt
       </button>
       <button onClick={() => onGenerateStoryboard?.("SEG-1")}>generate-storyboard</button>
@@ -51,7 +51,7 @@ vi.mock("./lorebook/LorebookGallery", () => ({
     onAddCharacter,
     onAddClue,
   }: {
-    mode: "characters" | "clues";
+    mode:"characters" |"clues";
     onSaveCharacter: (
       name: string,
       payload: {
@@ -70,16 +70,16 @@ vi.mock("./lorebook/LorebookGallery", () => ({
       <button
         onClick={() =>
           void onSaveCharacter("Hero", {
-            description: "new desc",
-            voiceStyle: "new voice",
-            referenceFile: new File(["ref"], "hero.png", { type: "image/png" }),
+            description:"new desc",
+            voiceStyle:"new voice",
+            referenceFile: new File(["ref"],"hero.png", { type:"image/png" }),
           })
         }
       >
         update-character
       </button>
       <button onClick={() => onGenerateCharacter("Hero")}>generate-character</button>
-      <button onClick={() => onUpdateClue("Key", { description: "new clue" })}>
+      <button onClick={() => onUpdateClue("Key", { description:"new clue" })}>
         update-clue
       </button>
       <button onClick={() => onGenerateClue("Key")}>generate-clue</button>
@@ -105,11 +105,8 @@ vi.mock("./lorebook/AddCharacterForm", () => ({
     <div data-testid="add-character-form">
       <button
         onClick={() =>
-          void onSubmit(
-            "NewHero",
-            "desc",
-            "voice",
-            new File(["ref"], "new-hero.png", { type: "image/png" }),
+          void onSubmit("NewHero","desc","voice",
+            new File(["ref"],"new-hero.png", { type:"image/png" }),
           )
         }
       >
@@ -134,7 +131,7 @@ vi.mock("./lorebook/AddClueForm", () => ({
     onCancel: () => void;
   }) => (
     <div data-testid="add-clue-form">
-      <button onClick={() => void onSubmit("NewClue", "prop", "desc", "major")}>
+      <button onClick={() => void onSubmit("NewClue","prop","desc","major")}>
         submit-add-clue
       </button>
       <button onClick={onCancel}>cancel-add-clue</button>
@@ -144,15 +141,15 @@ vi.mock("./lorebook/AddClueForm", () => ({
 
 function makeProjectData(overrides: Partial<ProjectData> = {}): ProjectData {
   return {
-    title: "Demo",
-    content_mode: "narration",
-    style: "Anime",
-    episodes: [{ episode: 1, title: "EP1", script_file: "scripts/episode_1.json" }],
+    title:"Demo",
+    content_mode:"narration",
+    style:"Anime",
+    episodes: [{ episode: 1, title:"EP1", script_file:"scripts/episode_1.json" }],
     characters: {
-      Hero: { description: "hero description" },
+      Hero: { description:"hero description" },
     },
     clues: {
-      Key: { type: "prop", description: "key description", importance: "major" },
+      Key: { type:"prop", description:"key description", importance:"major" },
     },
     ...overrides,
   };
@@ -161,23 +158,23 @@ function makeProjectData(overrides: Partial<ProjectData> = {}): ProjectData {
 function makeScript(): EpisodeScript {
   return {
     episode: 1,
-    title: "EP1",
-    content_mode: "narration",
+    title:"EP1",
+    content_mode:"narration",
     duration_seconds: 4,
-    summary: "summary",
-    novel: { title: "n", chapter: "1" },
+    summary:"summary",
+    novel: { title:"n", chapter:"1" },
     segments: [
       {
-        segment_id: "SEG-1",
+        segment_id:"SEG-1",
         episode: 1,
         duration_seconds: 4,
         segment_break: false,
-        novel_text: "text",
+        novel_text:"text",
         characters_in_segment: ["Hero"],
         clues_in_segment: ["Key"],
-        image_prompt: "image prompt",
-        video_prompt: "video prompt",
-        transition_to_next: "cut",
+        image_prompt:"image prompt",
+        video_prompt:"video prompt",
+        transition_to_next:"cut",
       },
     ],
   };
@@ -201,24 +198,23 @@ describe("StudioCanvasRouter", () => {
 
   it("shows loading state when currentProjectName is missing", () => {
     renderAt("/");
-    expect(screen.getByText("加载中...")).toBeInTheDocument();
+    expect(screen.getByText("Đang tải...")).toBeInTheDocument();
   });
 
   it("routes characters/clues/source/episodes views correctly", async () => {
     useProjectsStore.setState({
-      currentProjectName: "demo",
+      currentProjectName:"demo",
       currentProjectData: makeProjectData(),
-      currentScripts: {
-        "episode_1.json": makeScript(),
+      currentScripts: {"episode_1.json": makeScript(),
       },
     });
 
     const viewCharacters = renderAt("/characters");
-    expect(screen.getByTestId("lorebook-gallery")).toHaveAttribute("data-mode", "characters");
+    expect(screen.getByTestId("lorebook-gallery")).toHaveAttribute("data-mode","characters");
     viewCharacters.unmount();
 
     const viewClues = renderAt("/clues");
-    expect(screen.getByTestId("lorebook-gallery")).toHaveAttribute("data-mode", "clues");
+    expect(screen.getByTestId("lorebook-gallery")).toHaveAttribute("data-mode","clues");
     viewClues.unmount();
 
     const viewSource = renderAt("/source/source%20file.txt");
@@ -231,57 +227,53 @@ describe("StudioCanvasRouter", () => {
     viewEpisodes.unmount();
 
     await waitFor(() => {
-      expect(screen.queryByText("加载中...")).not.toBeInTheDocument();
+      expect(screen.queryByText("Đang tải...")).not.toBeInTheDocument();
     });
   });
 
   it("runs character/clue callbacks and reports API failures with toast", async () => {
     useProjectsStore.setState({
-      currentProjectName: "demo",
+      currentProjectName:"demo",
       currentProjectData: makeProjectData(),
-      currentScripts: { "episode_1.json": makeScript() },
+      currentScripts: {"episode_1.json": makeScript() },
     });
 
-    vi.spyOn(API, "getProject").mockResolvedValue({
+    vi.spyOn(API,"getProject").mockResolvedValue({
       project: makeProjectData(),
-      scripts: { "episode_1.json": makeScript() },
+      scripts: {"episode_1.json": makeScript() },
     });
-    vi.spyOn(API, "updateCharacter").mockResolvedValue({ success: true });
+    vi.spyOn(API,"updateCharacter").mockResolvedValue({ success: true });
     const uploadFileSpy = vi
-      .spyOn(API, "uploadFile")
-      .mockResolvedValue({ success: true, path: "x", url: "y" });
-    vi.spyOn(API, "generateCharacter").mockResolvedValue({ success: true, task_id: "t-1", message: "已提交" });
-    const addCharacterSpy = vi.spyOn(API, "addCharacter").mockResolvedValue({ success: true });
-    vi.spyOn(API, "updateClue").mockRejectedValue(new Error("clue failed"));
-    vi.spyOn(API, "generateClue").mockRejectedValue(new Error("generate failed"));
-    vi.spyOn(API, "addClue").mockResolvedValue({ success: true });
+      .spyOn(API,"uploadFile")
+      .mockResolvedValue({ success: true, path:"x", url:"y" });
+    vi.spyOn(API,"generateCharacter").mockResolvedValue({ success: true, task_id:"t-1", message:"Đã gửi" });
+    const addCharacterSpy = vi.spyOn(API,"addCharacter").mockResolvedValue({ success: true });
+    vi.spyOn(API,"updateClue").mockRejectedValue(new Error("clue failed"));
+    vi.spyOn(API,"generateClue").mockRejectedValue(new Error("generate failed"));
+    vi.spyOn(API,"addClue").mockResolvedValue({ success: true });
 
     renderAt("/characters");
 
     fireEvent.click(screen.getByText("update-character"));
     await waitFor(() => {
-      expect(API.updateCharacter).toHaveBeenCalledWith("demo", "Hero", {
-        description: "new desc",
-        voice_style: "new voice",
+      expect(API.updateCharacter).toHaveBeenCalledWith("demo","Hero", {
+        description:"new desc",
+        voice_style:"new voice",
       });
       expect(API.uploadFile).toHaveBeenNthCalledWith(
-        1,
-        "demo",
-        "character_ref",
-        expect.any(File),
-        "Hero",
+        1,"demo","character_ref",
+        expect.any(File),"Hero",
       );
       expect(API.getProject).toHaveBeenCalled();
     });
 
     fireEvent.click(screen.getByText("generate-character"));
     await waitFor(() => {
-      expect(API.generateCharacter).toHaveBeenCalledWith(
-        "demo",
-        "Hero",
-        "hero description",
+      expect(API.generateCharacter).toHaveBeenCalledWith("demo","Hero","hero description",
       );
-      expect(useAppStore.getState().toast?.text).toContain("生成任务已提交");
+      expect(useAppStore.getState().toast?.text).toContain(
+        "Đã gửi tác vụ tạo nhân vật \"Hero\"",
+      );
       expect(useAppStore.getState().toast?.tone).toBe("success");
     });
 
@@ -289,18 +281,11 @@ describe("StudioCanvasRouter", () => {
     expect(await screen.findByTestId("add-character-form")).toBeInTheDocument();
     fireEvent.click(screen.getByText("submit-add-character"));
     await waitFor(() => {
-      expect(API.addCharacter).toHaveBeenCalledWith(
-        "demo",
-        "NewHero",
-        "desc",
-        "voice",
+      expect(API.addCharacter).toHaveBeenCalledWith("demo","NewHero","desc","voice",
       );
       expect(API.uploadFile).toHaveBeenNthCalledWith(
-        2,
-        "demo",
-        "character_ref",
-        expect.any(File),
-        "NewHero",
+        2,"demo","character_ref",
+        expect.any(File),"NewHero",
       );
       expect(addCharacterSpy.mock.invocationCallOrder[0]).toBeLessThan(
         uploadFileSpy.mock.invocationCallOrder[1],
@@ -309,79 +294,66 @@ describe("StudioCanvasRouter", () => {
 
     fireEvent.click(screen.getByText("update-clue"));
     await waitFor(() => {
-      expect(API.updateClue).toHaveBeenCalledWith("demo", "Key", {
-        description: "new clue",
+      expect(API.updateClue).toHaveBeenCalledWith("demo","Key", {
+        description:"new clue",
       });
-      expect(useAppStore.getState().toast?.text).toContain("更新线索失败");
+      expect(useAppStore.getState().toast?.text).toContain("Cập nhật manh mối thất bại");
       expect(useAppStore.getState().toast?.tone).toBe("error");
     });
 
     fireEvent.click(screen.getByText("generate-clue"));
     await waitFor(() => {
-      expect(API.generateClue).toHaveBeenCalledWith("demo", "Key", "key description");
-      expect(useAppStore.getState().toast?.text).toContain("提交失败");
+      expect(API.generateClue).toHaveBeenCalledWith("demo","Key","key description");
+      expect(useAppStore.getState().toast?.text).toContain("Gửi thất bại");
     });
 
     fireEvent.click(screen.getByText("add-clue"));
     expect(await screen.findByTestId("add-clue-form")).toBeInTheDocument();
     fireEvent.click(screen.getByText("submit-add-clue"));
     await waitFor(() => {
-      expect(API.addClue).toHaveBeenCalledWith(
-        "demo",
-        "NewClue",
-        "prop",
-        "desc",
-        "major",
+      expect(API.addClue).toHaveBeenCalledWith("demo","NewClue","prop","desc","major",
       );
     });
   });
 
   it("runs timeline callbacks and handles generation failures", async () => {
     useProjectsStore.setState({
-      currentProjectName: "demo",
+      currentProjectName:"demo",
       currentProjectData: makeProjectData(),
-      currentScripts: { "episode_1.json": makeScript() },
+      currentScripts: {"episode_1.json": makeScript() },
     });
 
-    vi.spyOn(API, "getProject").mockResolvedValue({
+    vi.spyOn(API,"getProject").mockResolvedValue({
       project: makeProjectData(),
-      scripts: { "episode_1.json": makeScript() },
+      scripts: {"episode_1.json": makeScript() },
     });
-    vi.spyOn(API, "updateSegment").mockRejectedValue(new Error("update failed"));
-    vi.spyOn(API, "generateStoryboard").mockRejectedValue(new Error("storyboard failed"));
-    vi.spyOn(API, "generateVideo").mockRejectedValue(new Error("video failed"));
+    vi.spyOn(API,"updateSegment").mockRejectedValue(new Error("update failed"));
+    vi.spyOn(API,"generateStoryboard").mockRejectedValue(new Error("storyboard failed"));
+    vi.spyOn(API,"generateVideo").mockRejectedValue(new Error("video failed"));
 
     renderAt("/episodes/1");
 
     fireEvent.click(screen.getByText("update-prompt"));
     await waitFor(() => {
-      expect(API.updateSegment).toHaveBeenCalledWith("demo", "SEG-1", {
-        image_prompt: "new prompt",
+      expect(API.updateSegment).toHaveBeenCalledWith("demo","SEG-1", {
+        image_prompt:"new prompt",
       });
-      expect(useAppStore.getState().toast?.text).toContain("更新 Prompt 失败");
+      expect(useAppStore.getState().toast?.text).toContain("Cập nhật prompt thất bại");
     });
 
     fireEvent.click(screen.getByText("generate-storyboard"));
     await waitFor(() => {
-      expect(API.generateStoryboard).toHaveBeenCalledWith(
-        "demo",
-        "SEG-1",
-        "image prompt",
-        "episode_1.json",
+      expect(API.generateStoryboard).toHaveBeenCalledWith("demo","SEG-1","image prompt","episode_1.json",
       );
-      expect(useAppStore.getState().toast?.text).toContain("生成分镜失败");
+      expect(useAppStore.getState().toast?.text).toContain("Tạo storyboard thất bại");
     });
 
     fireEvent.click(screen.getByText("generate-video"));
     await waitFor(() => {
-      expect(API.generateVideo).toHaveBeenCalledWith(
-        "demo",
-        "SEG-1",
-        "video prompt",
-        "episode_1.json",
+      expect(API.generateVideo).toHaveBeenCalledWith("demo","SEG-1","video prompt","episode_1.json",
         4,
       );
-      expect(useAppStore.getState().toast?.text).toContain("生成视频失败");
+      expect(useAppStore.getState().toast?.text).toContain("Tạo video thất bại");
     });
   });
 });
