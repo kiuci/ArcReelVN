@@ -4,13 +4,13 @@ import { UI_LAYERS } from "@/utils/ui-layers";
 import type { RefObject, ReactNode, CSSProperties } from "react";
 
 // ---------------------------------------------------------------------------
-// Popover — 统一弹出面板原语
+// Popover — thành phần popover dùng chung
 // ---------------------------------------------------------------------------
-// 所有弹出面板必须使用此组件，而非手动组合 createPortal + useAnchoredPopover。
-// 它通过 portal 脱离父级层叠上下文（如 header 的 backdrop-blur），
-// 保证背景不透明并统一 z-index 管理。
+// Mọi popover phải dùng component này, không tự ghép createPortal + useAnchoredPopover.
+// Dùng portal để tách khỏi stacking context (ví dụ backdrop-blur ở header),
+// đảm bảo nền không trong và thống nhất z-index.
 
-/** 面板默认背景色（gray-900 = rgb(17 24 39)） */
+/** Màu nền mặc định (gray-900 = rgb(17 24 39)) */
 export const POPOVER_BG = "rgb(17 24 39)";
 
 type PopoverAlign = "start" | "center" | "end";
@@ -23,17 +23,17 @@ interface PopoverProps {
   children: ReactNode;
   /** Tailwind width class, e.g. "w-72", "w-96" */
   width?: string;
-  /** 额外 className（追加到面板根元素） */
+  /** className bổ sung (gắn vào root) */
   className?: string;
-  /** 额外内联样式 */
+  /** style inline bổ sung */
   style?: CSSProperties;
-  /** 锚点偏移量（px），默认 8 */
+  /** Offset neo (px), mặc định 8 */
   sideOffset?: number;
-  /** 对齐方式，默认 "end" */
+  /** Canh lề, mặc định "end" */
   align?: PopoverAlign;
-  /** z-index 层级，默认 "workspacePopover" */
+  /** z-index, mặc định "workspacePopover" */
   layer?: PopoverLayer;
-  /** 自定义背景色，默认 POPOVER_BG */
+  /** Màu nền tuỳ chỉnh, mặc định POPOVER_BG */
   backgroundColor?: string;
 }
 

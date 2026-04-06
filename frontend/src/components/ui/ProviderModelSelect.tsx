@@ -11,9 +11,9 @@ interface ProviderModelSelectProps {
   className?: string;
   /** If true, adds a default option that returns empty string */
   allowDefault?: boolean;
-  /** Label for the default option (defaults to "跟随全局默认") */
+  /** Label cho tuỳ chọn mặc định (mặc định: "Theo mặc định hệ thống") */
   defaultLabel?: string;
-  defaultHint?: string; // "当前: gemini-aistudio/veo-3.1-generate-001"
+  defaultHint?: string; // "Hiện tại: gemini-aistudio/veo-3.1-generate-001"
   /** Accessible label for the trigger button */
   "aria-label"?: string;
 }

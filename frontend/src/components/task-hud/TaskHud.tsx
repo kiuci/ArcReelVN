@@ -27,7 +27,7 @@ function TaskStatusIcon({ status }: { status: TaskItem["status"] }) {
 }
 
 // ---------------------------------------------------------------------------
-// RunningProgressBar — 运行中任务的动态进度条
+// RunningProgressBar — thanh tiến độ khi tác vụ đang chạy
 // ---------------------------------------------------------------------------
 
 function RunningProgressBar() {
@@ -47,7 +47,7 @@ function RunningProgressBar() {
 }
 
 // ---------------------------------------------------------------------------
-// TaskRow — 单个任务条目（含完成高亮、失败展开、运行进度条）
+// TaskRow — mục tác vụ (tô sáng hoàn tất, mở lỗi, tiến độ)
 // ---------------------------------------------------------------------------
 
 function TaskRow({
@@ -75,7 +75,7 @@ function TaskRow({
     failed: "text-red-400",
   };
 
-  // 根据状态确定行背景样式
+  // Xác định nền theo trạng thái
   const rowBg =
     task.status === "failed"
       ? "bg-red-500/10"
@@ -98,7 +98,7 @@ function TaskRow({
       transition={{ duration: isFading ? 0.4 : 0.2 }}
       className="overflow-hidden"
     >
-      {/* 主行内容 */}
+      {/* Nội dung chính */}
       <div
         className={`flex items-center gap-2 px-3 py-1.5 text-sm ${rowBg} ${
           hasError ? "cursor-pointer hover:bg-red-500/15" : ""
@@ -122,14 +122,14 @@ function TaskRow({
         )}
       </div>
 
-      {/* 运行中任务的进度条 */}
+      {/* Thanh tiến độ tác vụ đang chạy */}
       {task.status === "running" && (
         <div className="px-3 pb-1">
           <RunningProgressBar />
         </div>
       )}
 
-      {/* 失败任务的错误详情展开区域 */}
+      {/* Khu vực chi tiết lỗi cho tác vụ thất bại */}
       <AnimatePresence>
         {hasError && isErrorExpanded && (
           <motion.div
@@ -150,7 +150,7 @@ function TaskRow({
 }
 
 // ---------------------------------------------------------------------------
-// ChannelSection — 按图片/视频通道分组，含自动淡出逻辑
+// ChannelSection — nhóm theo kênh ảnh/video, có logic mờ dần
 // ---------------------------------------------------------------------------
 
 function ChannelSection({
@@ -162,21 +162,21 @@ function ChannelSection({
   icon: React.ComponentType<{ className?: string }>;
   tasks: TaskItem[];
 }) {
-  // 跟踪正在淡出的任务 ID
+  // Theo dõi ID tác vụ đang mờ dần
   const [fadingIds, setFadingIds] = useState<Set<string>>(new Set());
-  // 跟踪已完全淡出（应隐藏）的任务 ID
+  // Theo dõi ID đã mờ hẳn (cần ẩn)
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
-  // 保存定时器引用以便清理
+  // Lưu ref timer để dọn
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
-  // 失败任务错误详情展开状态
+  // Trạng thái mở chi tiết lỗi
   const [expandedErrorId, setExpandedErrorId] = useState<string | null>(null);
 
   const toggleError = useCallback((taskId: string) => {
     setExpandedErrorId((prev) => (prev === taskId ? null : taskId));
   }, []);
 
-  // 监听任务状态变化，为 succeeded 任务设置自动淡出
+  // Lắng nghe trạng thái, auto mờ dần cho succeeded
   useEffect(() => {
     const succeededTasks = tasks.filter(
       (t) =>
@@ -188,11 +188,11 @@ function ChannelSection({
     for (const task of succeededTasks) {
       if (timersRef.current.has(task.task_id)) continue;
 
-      // 3 秒后开始淡出动画
+      // Bắt đầu mờ sau 3s
       const fadeTimer = setTimeout(() => {
         setFadingIds((prev) => new Set(prev).add(task.task_id));
 
-        // 淡出动画完成后（400ms）标记为隐藏
+        // Sau khi mờ xong (400ms) thì ẩn
         const hideTimer = setTimeout(() => {
           setHiddenIds((prev) => new Set(prev).add(task.task_id));
           timersRef.current.delete(task.task_id);
@@ -205,7 +205,7 @@ function ChannelSection({
     }
 
     return () => {
-      // 组件卸载时清理所有定时器
+      // Dọn tất cả timer khi unmount
       for (const timer of timersRef.current.values()) {
         clearTimeout(timer);
       }
@@ -251,7 +251,7 @@ function ChannelSection({
 }
 
 // ---------------------------------------------------------------------------
-// TaskHud — 弹出面板，实时展示任务队列状态
+// TaskHud — panel hiển thị trạng thái hàng đợi
 // ---------------------------------------------------------------------------
 
 export function TaskHud({ anchorRef }: { anchorRef: RefObject<HTMLElement | null> }) {
@@ -284,7 +284,7 @@ export function TaskHud({ anchorRef }: { anchorRef: RefObject<HTMLElement | null
             backgroundColor: POPOVER_BG,
           }}
         >
-          {/* 统计栏 */}
+          {/* Thống kê */}
           <div className="flex gap-3 border-b border-gray-800 px-3 py-2 text-xs text-gray-400">
             <span>
               Chờ{" "}
@@ -304,7 +304,7 @@ export function TaskHud({ anchorRef }: { anchorRef: RefObject<HTMLElement | null
             </span>
           </div>
 
-          {/* 双通道 */}
+          {/* Hai kênh */}
           <div className="max-h-80 divide-y divide-gray-800/50 overflow-y-auto">
             <ChannelSection title="Kênh hình ảnh" icon={Image} tasks={imageTasks} />
             <ChannelSection title="Kênh video" icon={Video} tasks={videoTasks} />

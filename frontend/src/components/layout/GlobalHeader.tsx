@@ -15,7 +15,7 @@ import { API } from "@/api";
 import { ArchiveDiagnosticsDialog } from "@/components/shared/ArchiveDiagnosticsDialog";
 import type { ExportDiagnostics, WorkspaceNotification } from "@/types";
 
-/** 通过隐藏 <a> 触发浏览器下载，避免 window.open 产生空白标签页 */
+/** Tải qua thẻ <a> ẩn để tránh window.open tạo tab trống */
 function triggerBrowserDownload(url: string) {
   const a = document.createElement("a");
   a.href = url;
@@ -131,7 +131,7 @@ export function GlobalHeader({ onNavigateBack }: GlobalHeaderProps) {
     currentProjectData?.title?.trim() || currentProjectName || "Chưa chọn dự án";
   const unreadNotificationCount = workspaceNotifications.filter((item) => !item.read).length;
 
-  // 加载费用统计数据（任务完成时自动刷新）
+  // Tải thống kê chi phí (tự làm mới khi tác vụ hoàn tất)
   const completedTaskCount = stats.succeeded + stats.failed;
   useEffect(() => {
     API.getUsageStats(currentProjectName ? { projectName: currentProjectName } : {})
@@ -186,9 +186,9 @@ export function GlobalHeader({ onNavigateBack }: GlobalHeaderProps) {
       );
       triggerBrowserDownload(url);
       setExportDialogOpen(false);
-      useAppStore.getState().pushToast("剪映草稿导出已开始，请将下载的 ZIP 解压到剪映草稿目录中", "success");
+      useAppStore.getState().pushToast("Đã bắt đầu xuất bản nháp Jianying, hãy giải nén ZIP tải về vào thư mục bản nháp", "success");
     } catch (err) {
-      useAppStore.getState().pushToast(`剪映草稿导出失败: ${(err as Error).message}`, "error");
+      useAppStore.getState().pushToast(`Xuất bản nháp Jianying thất bại: ${(err as Error).message}`, "error");
     } finally {
       setJianyingExporting(false);
     }
@@ -208,16 +208,16 @@ export function GlobalHeader({ onNavigateBack }: GlobalHeaderProps) {
       if (diagnosticCount > 0) {
         setExportDiagnostics(diagnostics);
         useAppStore.getState().pushToast(
-          `项目 ZIP 已开始下载，导出包包含 ${diagnosticCount} 条诊断`,
+          `ZIP dự án đã bắt đầu tải, gói xuất có ${diagnosticCount} chẩn đoán`,
           "warning",
         );
       } else {
-        useAppStore.getState().pushToast("项目 ZIP 已开始下载", "success");
+        useAppStore.getState().pushToast("ZIP dự án đã bắt đầu tải", "success");
       }
     } catch (err) {
       useAppStore
         .getState()
-        .pushToast(`导出失败: ${(err as Error).message}`, "error");
+        .pushToast(`Xuất thất bại: ${(err as Error).message}`, "error");
     } finally {
       setExportingProject(false);
     }
@@ -235,10 +235,10 @@ export function GlobalHeader({ onNavigateBack }: GlobalHeaderProps) {
           type="button"
           onClick={onNavigateBack}
           className="flex items-center gap-1 text-sm text-gray-400 transition-colors hover:text-gray-200"
-          aria-label="返回项目大厅"
+          aria-label="Quay lại danh sách dự án"
         >
           <ChevronLeft className="h-4 w-4" />
-          <span className="hidden sm:inline">项目大厅</span>
+          <span className="hidden sm:inline">Dự án</span>
         </button>
 
         {/* Divider */}
@@ -383,7 +383,7 @@ export function GlobalHeader({ onNavigateBack }: GlobalHeaderProps) {
         >
           <Settings className="h-4 w-4" />
           {!isConfigComplete && !currentProjectName && (
-            <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-rose-500" aria-label="配置不完整" />
+            <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-rose-500" aria-label="Cấu hình chưa đầy đủ" />
           )}
         </button>
 

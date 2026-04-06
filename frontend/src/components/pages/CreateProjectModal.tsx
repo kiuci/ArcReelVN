@@ -28,7 +28,7 @@ export function CreateProjectModal() {
     const file = e.target.files?.[0];
     if (!file) return;
     setStyleImageFile(file);
-    // 创建预览 URL
+    // Tạo URL preview
     const url = URL.createObjectURL(file);
     setStyleImagePreview(url);
   };
@@ -55,12 +55,12 @@ export function CreateProjectModal() {
       const response = await API.createProject(title.trim(), style, contentMode);
       const projectName = response.name;
 
-      // 如果用户选择了风格参考图，在项目创建后上传
+      // Nếu chọn ảnh tham chiếu phong cách thì tải lên sau khi tạo dự án
       if (styleImageFile) {
         try {
           await API.uploadStyleImage(projectName, styleImageFile);
         } catch {
-          // 风格图上传失败不阻塞项目创建
+          // Lỗi tải ảnh phong cách không chặn tạo dự án
           useAppStore.getState().pushToast(
             "Tải ảnh tham chiếu phong cách thất bại, có thể tải lại trong phần cài đặt dự án",
             "warning"
